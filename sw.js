@@ -1,8 +1,9 @@
-/* v32 : JEUX DANS LE CHAT (morpion, puissance 4, pierre-feuille-ciseaux,
-   invitations par carte 🎮 dans le chat — table jeux_tsiky côté serveur).
+/* v33 : ACCUEIL ALLÉGÉ (les 3 boutons réglages deviennent une rangée de
+   tuiles compactes) + v32 JEUX DANS LE CHAT (morpion, puissance 4,
+   pierre-feuille-ciseaux, invitations par carte 🎮 — table jeux_tsiky).
    Le nom du cache change à chaque version : c'est ce qui pousse la mise à
    jour sur les téléphones. */
-const CACHE = "tsiky-v32";
+const CACHE = "tsiky-v33";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

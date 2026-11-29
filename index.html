@@ -1,6 +1,13 @@
 <!DOCTYPE html>
-<!-- Tsiky v32 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
-     Vérification après publication : le bas de l'app doit afficher « Tsiky v32 ».
+<!-- Tsiky v33 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
+     Vérification après publication : le bas de l'app doit afficher « Tsiky v33 ».
+     v33 : L'ACCUEIL ALLÉGÉ (demande de Binou — « arrange l'accueil comme tu
+     disais »). Les 3 gros boutons de réglages (Notifications, Partager QR,
+     Mot de passe) deviennent UNE rangée de 3 petites tuiles avec icône,
+     juste au-dessus de « Se déconnecter ». L'accueil descend beaucoup moins
+     bas sur l'écran, mais rien ne change dans la façon d'utiliser : mêmes
+     écrans, mêmes fenêtres, tout au même endroit. Aucun changement côté
+     Supabase — le SQL déjà collé reste exactement le bon.
      v32 : LES JEUX DANS LE CHAT (demande de Binou). Un bouton manette 🎮
      dans la barre d'écriture du chat : choisis Morpion, Puissance 4 ou
      Pierre-Feuille-Ciseaux. L'invitation part comme un message normal du
@@ -206,6 +213,11 @@
   button { width: 100%; margin-top: 14px; padding: 13px; border: none; border-radius: 10px; background: var(--primaire); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
   button.secondaire { background: var(--secondaire); color: var(--texte); }
   button.mini { width: auto; padding: 7px 12px; font-size: 13px; margin: 0; }
+  /* v33 : la rangée de réglages — 3 petites tuiles compactes (icône + texte)
+     au lieu de 3 gros boutons empilés : l'accueil perd ~2 rangs d'écran. */
+  .rangee3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .rangee3 button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; margin: 0; padding: 11px 4px 10px; border-radius: 12px; background: var(--champ); color: var(--texte); font-size: 12.5px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--bordure); }
+  .rangee3 .icoTuile { font-size: 21px; line-height: 1; }
   .erreur { color: var(--erreur); font-size: 14px; margin-top: 10px; text-align: center; }
   .info { color: var(--ok); font-size: 14px; margin-top: 10px; text-align: center; }
   .centre { text-align: center; margin: 10px 0; }
@@ -356,7 +368,7 @@
 <div class="card" id="app">Chargement…</div>
 <div id="zonePopup"></div>
 <div id="footer">
-  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v32</span>
+  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v33</span>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
@@ -967,21 +979,22 @@ async function fetchFiableURL(url, jwt, corps) {
   } finally { clearTimeout(fin); }
 }
 
-/* Le bouton « 🔔 Notifications » de l'accueil */
+/* La tuile « 🔔 Notifications » de l'accueil (v33 : tuile compacte) */
 async function majEtatNotif() {
   const b = document.getElementById("btnNotif");
   if (!b) return;
+  const t = b.querySelector(".txtTuile") || b; /* v33 : le texte court de la tuile */
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    b.textContent = "🔔 Notifications (non disponible ici)";
+    t.textContent = "Non dispo. ici";
     return;
   }
   if (Notification.permission === "granted") {
     try {
       const reg = await navigator.serviceWorker.getRegistration();
       const sous = reg && await reg.pushManager.getSubscription();
-      b.textContent = sous ? "🔔 Notifications activées ✓" : "🔔 Notifications";
-    } catch (e) { b.textContent = "🔔 Notifications"; }
-  } else b.textContent = "🔔 Notifications";
+      t.textContent = sous ? "Notifications ✓" : "Notifications";
+    } catch (e) { t.textContent = "Notifications"; }
+  } else t.textContent = "Notifications";
 }
 
 function fenetreNotifications() {
@@ -1082,9 +1095,11 @@ function accueil(profil) {
     <button id="btnAnnonces">🛒 Annonces<span class="chipNouveau" id="chipNouveauAnn">NOUVEAU</span></button>
     <button id="btnNouvelle" class="secondaire">Nouvelle discussion</button>
     <button id="btnInviter">Inviter un ami 🎁</button>
-    <button id="btnNotif" class="secondaire">🔔 Notifications</button>
-    <button id="btnPartager" class="secondaire">Partager Tsiky (QR)</button>
-    <button id="btnMdp" class="secondaire">Changer mon mot de passe</button>
+    <div class="rangee3">
+      <button id="btnNotif"><span class="icoTuile">🔔</span><span class="txtTuile">Notifications</span></button>
+      <button id="btnPartager"><span class="icoTuile">📱</span><span class="txtTuile">Partager (QR)</span></button>
+      <button id="btnMdp"><span class="icoTuile">🔑</span><span class="txtTuile">Mot de passe</span></button>
+    </div>
     ${profil.role === "admin" ? `<button id="btnAdmin" class="secondaire">Espace admin</button>` : ""}
     <button id="deco" class="secondaire">Se déconnecter</button>`;
   document.getElementById("btnChangerPhoto").onclick = () => changerPhoto(profil);
