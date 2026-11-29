@@ -1,7 +1,8 @@
-/* v31.1 : bouton Annonces couleur marché (orange) + étiquette NOUVEAU (retour
-   de Binou). Le nom du cache change à chaque version : c'est ce qui pousse la
-   mise à jour sur les téléphones. */
-const CACHE = "tsiky-v31-1";
+/* v32 : JEUX DANS LE CHAT (morpion, puissance 4, pierre-feuille-ciseaux,
+   invitations par carte 🎮 dans le chat — table jeux_tsiky côté serveur).
+   Le nom du cache change à chaque version : c'est ce qui pousse la mise à
+   jour sur les téléphones. */
+const CACHE = "tsiky-v32";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
