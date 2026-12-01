@@ -1,9 +1,8 @@
-/* v33 : ACCUEIL ALLÉGÉ (les 3 boutons réglages deviennent une rangée de
-   tuiles compactes) + v32 JEUX DANS LE CHAT (morpion, puissance 4,
-   pierre-feuille-ciseaux, invitations par carte 🎮 — table jeux_tsiky).
+/* v34 : JEUX RETIRÉS (décision de Binou) + bouton 📘 GUIDE (même couleur
+   marché que Annonces) + réglages regroupés dans une fenêtre ⚙️.
    Le nom du cache change à chaque version : c'est ce qui pousse la mise à
    jour sur les téléphones. */
-const CACHE = "tsiky-v33";
+const CACHE = "tsiky-v34";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

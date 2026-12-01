@@ -1,14 +1,25 @@
 <!DOCTYPE html>
-<!-- Tsiky v33 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
-     Vérification après publication : le bas de l'app doit afficher « Tsiky v33 ».
-     v33 : L'ACCUEIL ALLÉGÉ (demande de Binou — « arrange l'accueil comme tu
-     disais »). Les 3 gros boutons de réglages (Notifications, Partager QR,
-     Mot de passe) deviennent UNE rangée de 3 petites tuiles avec icône,
-     juste au-dessus de « Se déconnecter ». L'accueil descend beaucoup moins
-     bas sur l'écran, mais rien ne change dans la façon d'utiliser : mêmes
-     écrans, mêmes fenêtres, tout au même endroit. Aucun changement côté
-     Supabase — le SQL déjà collé reste exactement le bon.
-     v32 : LES JEUX DANS LE CHAT (demande de Binou). Un bouton manette 🎮
+<!-- Tsiky v34 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
+     Vérification après publication : le bas de l'app doit afficher « Tsiky v34 ».
+     v34 : DÉCISION DE BINOU — L'APP RESTE SÉRIEUSE. 1) LES JEUX SONT
+     RETIRÉS (« trop enfantin ») : plus de bouton 🎮 dans le chat, plus de
+     plateaux ; les vieilles invitations restent dans le chat comme une
+     petite note grise. La table jeux_tsiky reste dans Supabase mais ne
+     sert plus — elle ne gêne rien. 2) L'ACCUEIL REPREND SON STYLE : les
+     réglages (Notifications, Partager QR, Mot de passe) quittent l'accueil
+     et vivent dans UNE fenêtre « ⚙️ Réglages » ouverte par un seul bouton
+     (idée de Binou : « les partage et cie dans une nouvelle fenêtre »).
+     3) NOUVEAU BOUTON « 📘 GUIDE » à côté de Annonces — RETOUR DE BINOU :
+     couleur BLEU MARINE (le dégradé de l'en-tête du Guide de Binou,
+     #1e3a5f → #2b4f7c) pour bien distinguer les deux boutons, Annonces
+     reste orange. Étiquette NOUVEAU à auto-effacement 21 jours.
+     Il ouvre le Guide dans un NOUVEL ONGLET (décision du 01/12 : le
+     chargement du Guide est encore lourd, on remettra l'incrustation
+     dans Tsiky quand il sera allégé).
+     AUCUN nouveau SQL à coller : tout est déjà en place côté Supabase.
+     v33 : L'ACCUEIL ALLÉGÉ (tuiles) — remplacé en v34 par la fenêtre
+     Réglages, choix de Binou qui préfère les boutons simples.
+     v32 : LES JEUX DANS LE CHAT (retirés en v34). Un bouton manette 🎮
      dans la barre d'écriture du chat : choisis Morpion, Puissance 4 ou
      Pierre-Feuille-Ciseaux. L'invitation part comme un message normal du
      chat (une carte 🎮 cliquable) ; le plateau s'ouvre en plein écran et
@@ -213,11 +224,6 @@
   button { width: 100%; margin-top: 14px; padding: 13px; border: none; border-radius: 10px; background: var(--primaire); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
   button.secondaire { background: var(--secondaire); color: var(--texte); }
   button.mini { width: auto; padding: 7px 12px; font-size: 13px; margin: 0; }
-  /* v33 : la rangée de réglages — 3 petites tuiles compactes (icône + texte)
-     au lieu de 3 gros boutons empilés : l'accueil perd ~2 rangs d'écran. */
-  .rangee3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-  .rangee3 button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; margin: 0; padding: 11px 4px 10px; border-radius: 12px; background: var(--champ); color: var(--texte); font-size: 12.5px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--bordure); }
-  .rangee3 .icoTuile { font-size: 21px; line-height: 1; }
   .erreur { color: var(--erreur); font-size: 14px; margin-top: 10px; text-align: center; }
   .info { color: var(--ok); font-size: 14px; margin-top: 10px; text-align: center; }
   .centre { text-align: center; margin: 10px 0; }
@@ -330,45 +336,27 @@
     padding: 14px;
     font-weight: 800;
   }
+  /* ---- v34 : le bouton Guide porte la couleur du Guide lui-même :
+     le dégradé bleu marine de son en-tête (#1e3a5f → #2b4f7c). Chaque
+     grande porte a sa couleur : Annonces = orange marché, Guide = marine. ---- */
+  #btnGuide {
+    background: linear-gradient(135deg, #1e3a5f, #2b4f7c);
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.18);
+    box-shadow: 0 3px 12px rgba(30,58,95,.42);
+    padding: 14px;
+    font-weight: 800;
+  }
   .chipNouveau { display: inline-block; margin-left: 7px; padding: 2px 8px; border-radius: 99px; background: #fff; color: #d9480f; font-size: 10px; font-weight: 800; letter-spacing: .6px; vertical-align: middle; animation: pulseNouveau 1.8s ease-in-out infinite; }
+  #btnGuide .chipNouveau { color: #1e3a5f; }
   @keyframes pulseNouveau { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.09); opacity: .85; } }
-  /* ---- v32 : JEUX DANS LE CHAT (morpion · puissance 4 · pierre-feuille-ciseaux) ---- */
-  .jeuCarteMsg { display: flex; align-items: center; gap: 10px; background: var(--champ); border: 1px solid var(--bordure); border-radius: 10px; padding: 8px 10px; margin-top: 4px; max-width: 100%; }
-  .jeuCarteMsg .em { font-size: 22px; }
-  .jeuCarteMsg .tx { flex: 1; min-width: 0; }
-  .jeuCarteMsg .tx b { display: block; font-size: 14px; color: var(--texte); }
-  .jeuCarteMsg .tx small { font-size: 11px; color: var(--texte2); }
-  .jeuCarteMsg button { width: auto; margin: 0; padding: 8px 12px; font-size: 13px; }
-  .jeuStatut { text-align: center; font-size: 14px; font-weight: 700; margin-top: 12px; color: var(--texte2); }
-  .jeuStatut.atour { color: var(--ok); }
-  .jeuGrille3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .jeuGrille3 button { margin: 0; aspect-ratio: 1; font-size: 34px; font-weight: 800; background: var(--champ); border: 1px solid var(--bordure); border-radius: 12px; padding: 0; }
-  .jeuGrille3 button:disabled { cursor: default; }
-  .jeuGrille3 .jm1 { color: var(--primaire); }
-  .jeuGrille3 .jm2 { color: #e8590c; }
-  .jeuP4 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; background: var(--primaire); padding: 8px; border-radius: 12px; }
-  .jeuP4 button { margin: 0; padding: 0; aspect-ratio: 1; border-radius: 50%; border: none; background: var(--carte); min-width: 0; }
-  .jeuP4 button:disabled { cursor: default; }
-  .jeuP4 .j1 { background: #f59f00; }
-  .jeuP4 .j2 { background: #e03131; }
-  .jeuPFSchoix { display: flex; gap: 8px; margin-top: 12px; }
-  .jeuPFSchoix button { margin: 0; flex: 1; font-size: 28px; padding: 14px 4px; background: var(--champ); border: 1px solid var(--bordure); border-radius: 12px; }
-  .jeuPFSchoix button small { display: block; font-size: 11px; font-weight: 600; color: var(--texte2); margin-top: 3px; }
-  .jeuPFScopie { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 36px; margin-top: 12px; }
-  .jeuPFScopie .vs { font-size: 14px; font-weight: 800; color: var(--texte2); }
-  .jeuPFSscores { text-align: center; font-size: 16px; font-weight: 800; margin-top: 12px; color: var(--texte); }
-  .jeuPFSscores small { display: block; font-size: 12px; font-weight: 400; color: var(--texte2); margin-top: 2px; }
-  .jeuManche { text-align: center; font-size: 14px; font-weight: 700; margin-top: 8px; color: var(--texte2); }
-  .jeuFin { text-align: center; font-size: 17px; font-weight: 800; margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--champ); }
-  .jeuFin small { display: block; font-size: 12px; font-weight: 400; color: var(--texte2); margin-top: 4px; }
-  .jeuErreur { text-align: center; font-size: 13px; color: var(--erreur); margin-top: 8px; }
 </style>
 </head>
 <body>
 <div class="card" id="app">Chargement…</div>
 <div id="zonePopup"></div>
 <div id="footer">
-  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v33</span>
+  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v34</span>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
@@ -979,22 +967,43 @@ async function fetchFiableURL(url, jwt, corps) {
   } finally { clearTimeout(fin); }
 }
 
-/* La tuile « 🔔 Notifications » de l'accueil (v33 : tuile compacte) */
-async function majEtatNotif() {
-  const b = document.getElementById("btnNotif");
-  if (!b) return;
-  const t = b.querySelector(".txtTuile") || b; /* v33 : le texte court de la tuile */
+/* v34 : l'état des notifications s'affiche dans la fenêtre Réglages */
+async function majEtatNotif(idCible) {
+  const t = (idCible && document.getElementById(idCible)) || null;
+  if (!t) return;
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    t.textContent = "Non dispo. ici";
+    t.textContent = "Notifications non disponibles ici";
     return;
   }
   if (Notification.permission === "granted") {
     try {
       const reg = await navigator.serviceWorker.getRegistration();
       const sous = reg && await reg.pushManager.getSubscription();
-      t.textContent = sous ? "Notifications ✓" : "Notifications";
-    } catch (e) { t.textContent = "Notifications"; }
-  } else t.textContent = "Notifications";
+      t.textContent = sous ? "Notifications activées ✓" : "Pas encore activées";
+    } catch (e) { t.textContent = "Pas encore activées"; }
+  } else t.textContent = "Pas encore activées";
+}
+
+/* v34 : les réglages de l'accueil dans UNE fenêtre (idée de Binou —
+   « les partage et cie dans une nouvelle fenêtre ») */
+function fenetreReglages() {
+  const v = document.createElement("div");
+  v.className = "voile";
+  v.innerHTML = `
+    <div class="popup" style="text-align:left">
+      <button class="croix" id="rgFermer">✕</button>
+      <h2 style="margin-bottom:6px">⚙️ Réglages</h2>
+      <button id="rgNotif" class="secondaire">🔔 Notifications</button>
+      <button id="rgPartage" class="secondaire">📱 Partager Tsiky (QR)</button>
+      <button id="rgMdp" class="secondaire">🔑 Changer mon mot de passe</button>
+      <p style="font-size:12px;color:var(--texte2);text-align:center;margin-top:8px" id="rgEtatNotif"></p>
+    </div>`;
+  document.body.appendChild(v);
+  document.getElementById("rgFermer").onclick = () => v.remove();
+  document.getElementById("rgNotif").onclick = () => { v.remove(); fenetreNotifications(); };
+  document.getElementById("rgPartage").onclick = () => { v.remove(); afficherPartage(); };
+  document.getElementById("rgMdp").onclick = () => { v.remove(); fenetreChangerMdp(); };
+  majEtatNotif("rgEtatNotif");
 }
 
 function fenetreNotifications() {
@@ -1066,13 +1075,6 @@ function demarrerTempsReel() {
     .on("postgres_changes",
       { event: "UPDATE", schema: "public", table: "messages", filter: "sender_id=eq." + user.id },
       () => rafraichirConversation())
-    /* v32 : les parties de jeux se redessinent tout seules quand l'ami joue */
-    .on("postgres_changes",
-      { event: "UPDATE", schema: "public", table: "jeux_tsiky", filter: "joueur1=eq." + user.id },
-      (p) => majJeuOuvert(p.new))
-    .on("postgres_changes",
-      { event: "UPDATE", schema: "public", table: "jeux_tsiky", filter: "joueur2=eq." + user.id },
-      (p) => majJeuOuvert(p.new))
     .subscribe();
 }
 
@@ -1093,13 +1095,10 @@ function accueil(profil) {
     <div class="numero">Ton numéro : ${profil.phone || numeroDepuisCompte()}<br>Donne-le à tes amis pour qu'ils te trouvent</div>
     <button id="btnDisc">Mes discussions <span class="pastille" id="pastilleDisc" style="display:none"></span></button>
     <button id="btnAnnonces">🛒 Annonces<span class="chipNouveau" id="chipNouveauAnn">NOUVEAU</span></button>
+    <button id="btnGuide">📘 Guide<span class="chipNouveau" id="chipNouveauGuide">NOUVEAU</span></button>
     <button id="btnNouvelle" class="secondaire">Nouvelle discussion</button>
     <button id="btnInviter">Inviter un ami 🎁</button>
-    <div class="rangee3">
-      <button id="btnNotif"><span class="icoTuile">🔔</span><span class="txtTuile">Notifications</span></button>
-      <button id="btnPartager"><span class="icoTuile">📱</span><span class="txtTuile">Partager (QR)</span></button>
-      <button id="btnMdp"><span class="icoTuile">🔑</span><span class="txtTuile">Mot de passe</span></button>
-    </div>
+    <button id="btnReglages" class="secondaire">⚙️ Réglages</button>
     ${profil.role === "admin" ? `<button id="btnAdmin" class="secondaire">Espace admin</button>` : ""}
     <button id="deco" class="secondaire">Se déconnecter</button>`;
   document.getElementById("btnChangerPhoto").onclick = () => changerPhoto(profil);
@@ -1107,23 +1106,22 @@ function accueil(profil) {
   if (profil.avatar_url) document.getElementById("monAvatar").onclick = () => zoomPhoto(profil.avatar_url);
   btnDisc.onclick = afficherDiscussions;
   document.getElementById("btnAnnonces").onclick = afficherAnnonces; /* v31 */
-  /* v31.1 : l'étiquette « NOUVEAU » s'efface toute seule après 21 jours sur
-     chaque téléphone — l'effet « c'est nouveau » ne dure pas des mois, et
-     Binou n'a rien à retoucher dans le code pour ça. */
-  try {
-    const cleNouveau = "tsiky_annonce_nouveau";
-    if (!localStorage.getItem(cleNouveau)) localStorage.setItem(cleNouveau, String(Date.now()));
-    else if (Date.now() - Number(localStorage.getItem(cleNouveau)) > 21 * 24 * 3600 * 1000) {
-      const chipN = document.getElementById("chipNouveauAnn");
-      if (chipN) chipN.remove();
-    }
-  } catch (_) {}
+  document.getElementById("btnGuide").onclick = afficherGuide; /* v34 */
+  /* v31.1 : les étiquettes « NOUVEAU » s'effacent toutes seules après 21 jours
+     sur chaque téléphone — l'effet « c'est nouveau » ne dure pas des mois, et
+     Binou n'a rien à retoucher dans le code pour ça. (v34 : aussi pour Guide) */
+  [["tsiky_annonce_nouveau", "chipNouveauAnn"], ["tsiky_guide_nouveau", "chipNouveauGuide"]].forEach(([cle, idChip]) => {
+    try {
+      if (!localStorage.getItem(cle)) localStorage.setItem(cle, String(Date.now()));
+      else if (Date.now() - Number(localStorage.getItem(cle)) > 21 * 24 * 3600 * 1000) {
+        const chipN = document.getElementById(idChip);
+        if (chipN) chipN.remove();
+      }
+    } catch (_) {}
+  });
   btnNouvelle.onclick = afficherNouveauContact;
   btnInviter.onclick = inviterAmi;
-  document.getElementById("btnNotif").onclick = fenetreNotifications; /* v30.4 */
-  majEtatNotif(); /* v30.4 : affiche d'emblée « activées ✓ » si c'est déjà fait */
-  btnPartager.onclick = afficherPartage;
-  btnMdp.onclick = fenetreChangerMdp;
+  document.getElementById("btnReglages").onclick = fenetreReglages; /* v34 */
   calculerRangFondateur().then(afficherBadgeFondateur);
   if (profil.role === "admin") btnAdmin.onclick = afficherAdmin;
   deco.onclick = async () => {
@@ -1405,246 +1403,23 @@ async function afficherAnnonce(id) {
   }
 }
 
-/* ---------- v32 : JEUX DANS LE CHAT ----------
-   Morpion · Puissance 4 · Pierre-Feuille-Ciseaux. Une partie = une ligne
-   dans « jeux_tsiky » (règle du suffixe _tsiky). L'invitation part comme
-   un message normal du chat (carte 🎮) — l'ami la voit comme n'importe
-   quel message. Les coups passent par les fonctions serveur : le tour,
-   la légalité et le gagnant sont vérifiés CÔTÉ SERVEUR, personne ne peut
-   tricher en écrivant directement dans la table. Le plateau se redessine
-   tout seul quand l'ami joue (temps réel sur la table jeux_tsiky). */
-const NOMS_JEUX = { morpion: "Morpion", puissance4: "Puissance 4", pfs: "Pierre-Feuille-Ciseaux" };
-const EMOJIS_JEUX = { morpion: "⭕", puissance4: "🔴", pfs: "✂️" };
-const ICONES_PFS = { 1: "🪨", 2: "📄", 3: "✂️" };
-let jeuOuvertId = null;
+/* ---------- v34 : le GUIDE scolaire de Binou ----------
+   Le Guide vit sur sa propre page GitHub Pages. DÉCISION du 01/12 (avec
+   Binou) : tant que le chargement du Guide reste lourd (11 Mo de cours
+   re-téléchargés à chaque ouverture), on NE l'incruste PAS dans Tsiky —
+   le bouton ouvre le Guide en plein écran dans un nouvel onglet, où il
+   tourne à sa vraie taille. Quand le chargement sera allégé (service
+   worker réparé + chargement intelligent), on remettra l'incrustation :
+   il suffira de recoller un petit écran ici. */
+const URL_GUIDE = "https://tomainazo2580.github.io/guide/";
 
-function carteJeuHtml(m) {
-  let infos = null;
-  try { infos = JSON.parse(m.content); } catch (_) { return ""; }
-  if (!infos || !infos.id) return "";
-  const nom = NOMS_JEUX[infos.jeu] || "Jeu";
-  const emoji = EMOJIS_JEUX[infos.jeu] || "🎮";
-  return `<div class="jeuCarteMsg"><span class="em">${emoji}</span>
-    <span class="tx"><b>${nom}</b><small>Touche « Ouvrir » pour jouer</small></span>
-    <button class="mini" data-jeuid="${infos.id}">Ouvrir</button></div>`;
-}
-
-function fenetreChoixJeu() {
-  if (!partenaireActuel) return;
-  const v = document.createElement("div");
-  v.className = "voile";
-  v.innerHTML = `
-    <div class="popup">
-      <button class="croix" id="jeuxFerme">✕</button>
-      <h2 style="margin-top:0">Jouer avec ${partenaireActuel.pseudo}</h2>
-      <p class="sous" style="margin-bottom:4px">La partie se joue dans le chat — chacun quand il veut.</p>
-      <button id="cMorpion">⭕ Morpion</button>
-      <button id="cP4">🔴 Puissance 4</button>
-      <button id="cPFS">✂️ Pierre-Feuille-Ciseaux</button>
-      <p class="erreur" id="errChoixJeu"></p>
-    </div>`;
-  document.body.appendChild(v);
-  document.getElementById("jeuxFerme").onclick = () => v.remove();
-  document.getElementById("cMorpion").onclick = () => lancerJeu("morpion", v);
-  document.getElementById("cP4").onclick = () => lancerJeu("puissance4", v);
-  document.getElementById("cPFS").onclick = () => lancerJeu("pfs", v);
-}
-
-async function lancerJeu(jeu, voile) {
-  const err = document.getElementById("errChoixJeu");
-  if (err) err.textContent = "Création de la partie…";
-  const { data: jeuId, error } = await sb.rpc("creer_jeu_tsiky", { p_partenaire: partenaireActuel.id, p_jeu: jeu });
-  if (error) { if (err) err.textContent = erreurFrancaise(error); return; }
-  const contenu = JSON.stringify({ id: jeuId, jeu: jeu });
-  const { error: errMsg } = await sb.from("messages").insert({
-    sender_id: user.id, receiver_id: partenaireActuel.id, media_type: "jeu", content: contenu
-  });
-  voile.remove();
-  if (!errMsg) {
-    ajouterBulle({ sender_id: user.id, receiver_id: partenaireActuel.id, media_type: "jeu", content: contenu, created_at: new Date().toISOString() });
-    defilerBas();
-    envoyerPush(partenaireActuel.id, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "🎮 T'invite à jouer : " + NOMS_JEUX[jeu] });
-  } else {
-    /* l'invitation n'est pas partie (contact bloqué ?) : la partie existe
-       quand même, on l'ouvre — le chat dira clairement pourquoi si bloqué */
-  }
-  afficherJeu(jeuId);
-}
-
-async function afficherJeu(id) {
-  jeuOuvertId = id;
-  app.innerHTML = `
-    <div class="entete">
-      <button class="retour" id="retourJeu">←</button>
-      <span class="nom" id="titreJeu">Partie</span>
-    </div>
-    <div id="zoneJeu"><p style="color:var(--texte2);font-size:14px;text-align:center;margin-top:20px">Chargement…</p></div>`;
-  retourJeu.onclick = () => {
-    jeuOuvertId = null;
-    if (partenaireActuel) ouvrirConversation(partenaireActuel);
-    else afficherDiscussions();
-  };
-  const { data: g, error } = await sb.from("jeux_tsiky").select("*").eq("id", id).maybeSingle();
-  if (!document.getElementById("zoneJeu")) return;
-  if (error || !g) {
-    document.getElementById("zoneJeu").innerHTML = `<p style="color:var(--erreur);font-size:14px;text-align:center;margin-top:20px">Partie introuvable — elle a peut-être été retirée.</p>`;
-    return;
-  }
-  const autreId = autreIdDe(g);
-  if (!partenaireActuel || partenaireActuel.id !== autreId) {
-    const { data: p } = await sb.from("profiles").select("id,pseudo,avatar_url").eq("id", autreId).maybeSingle();
-    if (p) partenaireActuel = p;
-  }
-  const titre = document.getElementById("titreJeu");
-  if (titre) titre.textContent = (EMOJIS_JEUX[g.jeu] || "🎮") + " " + (NOMS_JEUX[g.jeu] || "Jeu") + " — " + ((partenaireActuel && partenaireActuel.pseudo) || "Membre");
-  dessinerJeu(g);
-}
-
-async function rafraichirJeu(id) {
-  const { data: g } = await sb.from("jeux_tsiky").select("*").eq("id", id).maybeSingle();
-  if (g && document.getElementById("zoneJeu")) dessinerJeu(g);
-}
-
-/* v32 : un UPDATE temps réel de jeux_tsiky arrive → si c'est la partie
-   ouverte à l'écran, on la redessine ; et si c'est maintenant à moi de
-   jouer, la sonnette « tuc-tuc » résonne comme pour un message. */
-function majJeuOuvert(ligne) {
-  if (!ligne || !jeuOuvertId || ligne.id !== jeuOuvertId) return;
-  if (!document.getElementById("zoneJeu")) { jeuOuvertId = null; return; }
-  dessinerJeu(ligne);
-  if (jeuActionnable(ligne)) jouerAlerte();
-}
-
-function jeuActionnable(g) {
-  if (!g || g.statut !== "en_cours") return false;
-  if (g.jeu === "pfs") {
-    const e = g.etat || {};
-    const monChoix = g.joueur1 === user.id ? e.c1 : e.c2;
-    return monChoix === null || monChoix === undefined;
-  }
-  return g.tour === user.id;
-}
-
-function autreIdDe(g) { return g.joueur1 === user.id ? g.joueur2 : g.joueur1; }
-
-function dessinerJeu(g) {
-  const zone = document.getElementById("zoneJeu");
-  if (!zone) return;
-  const nomAmi = (partenaireActuel && partenaireActuel.pseudo) || "Ton ami";
-  const marqueMoi = g.joueur1 === user.id ? 1 : 2;
-  const e = g.etat || {};
-  const aMoi = jeuActionnable(g);
-
-  let statut = "";
-  if (g.statut === "fini") {
-    if (g.gagnant === user.id) statut = `<div class="jeuFin">🏆 Tu as gagné !<small>La revanche est à un clic.</small></div>`;
-    else if (g.gagnant === null || g.gagnant === undefined) statut = `<div class="jeuFin">🤝 Match nul<small>La revanche est à un clic.</small></div>`;
-    else statut = `<div class="jeuFin">😕 ${nomAmi} a gagné<small>La revanche est permise — c'est le jeu.</small></div>`;
-  } else if (g.jeu === "pfs") {
-    const monChoix = marqueMoi === 1 ? e.c1 : e.c2;
-    statut = (monChoix !== null && monChoix !== undefined)
-      ? `<p class="jeuStatut">Choix envoyé — on attend ${nomAmi}…</p>`
-      : `<p class="jeuStatut atour">Choisis pierre, feuille ou ciseaux !</p>`;
-  } else {
-    statut = aMoi ? `<p class="jeuStatut atour">À toi de jouer !</p>`
-                  : `<p class="jeuStatut">Au tour de ${nomAmi}…</p>`;
-  }
-
-  let corps = "";
-  if (g.jeu === "morpion") {
-    const t = e.t || [0, 0, 0, 0, 0, 0, 0, 0, 0];
-    let cases = "";
-    t.forEach((v, i) => {
-      const cls = v === 1 ? "jm1" : v === 2 ? "jm2" : "";
-      cases += `<button data-pos="${i}" class="${cls}" ${(!aMoi || v !== 0) ? "disabled" : ""}>${v === 1 ? "✕" : v === 2 ? "◯" : ""}</button>`;
-    });
-    corps = `<div class="jeuGrille3">${cases}</div>`;
-  } else if (g.jeu === "puissance4") {
-    const t = e.t || Array(42).fill(0);
-    const pleine = (c) => t[c] !== 0; /* rang 0 = le bas du plateau */
-    let cases = "";
-    for (let rang = 5; rang >= 0; rang--) {
-      for (let col = 0; col < 7; col++) {
-        const v = t[rang * 7 + col];
-        const cls = v === 1 ? "j1" : v === 2 ? "j2" : "";
-        cases += `<button data-col="${col}" class="${cls}" ${(!aMoi || pleine(col)) ? "disabled" : ""}></button>`;
-      }
-    }
-    corps = `<div class="jeuP4">${cases}</div>
-      <p class="jeuManche">Tes jetons sont orange, ceux de ${nomAmi} sont rouges.</p>`;
-  } else { /* pfs */
-    const monScore = marqueMoi === 1 ? (e.s1 || 0) : (e.s2 || 0);
-    const sonScore = marqueMoi === 1 ? (e.s2 || 0) : (e.s1 || 0);
-    corps = `<p class="jeuPFSscores">Toi ${monScore} — ${sonScore} ${nomAmi}<small>La première à 2 points gagne le match</small></p>`;
-    if (e.dernier) {
-      const d = e.dernier;
-      const choixMoi = marqueMoi === 1 ? d.c1 : d.c2;
-      const choixAmi = marqueMoi === 1 ? d.c2 : d.c1;
-      let phrase = "Égalité — la manche est à refaire.";
-      if (d.res === "nul") { /* rien à changer */ }
-      else if ((d.res === "j1" && marqueMoi === 1) || (d.res === "j2" && marqueMoi === 2)) phrase = "Manche pour toi !";
-      else phrase = "Manche pour " + nomAmi + ".";
-      corps += `<div class="jeuPFScopie"><span>${ICONES_PFS[choixMoi] || "?"}</span><span class="vs">contre</span><span>${ICONES_PFS[choixAmi] || "?"}</span></div>
-        <p class="jeuManche">${phrase}</p>`;
-    }
-    if (g.statut === "en_cours" && aMoi) {
-      corps += `<div class="jeuPFSchoix">
-        <button data-choix="1">🪨<small>Pierre</small></button>
-        <button data-choix="2">📄<small>Feuille</small></button>
-        <button data-choix="3">✂️<small>Ciseaux</small></button>
-      </div>`;
-    }
-  }
-
-  const abandon = g.statut === "en_cours" ? `<button id="btnAbandonJeu" class="secondaire">🏳️ Abandonner</button>` : "";
-  const revanche = g.statut === "fini" ? `<button id="btnRevanche">🔄 Revanche</button>` : "";
-  zone.innerHTML = statut + corps + revanche + abandon + `<p class="jeuErreur" id="errJeu"></p>`;
-
-  zone.querySelectorAll("[data-pos]").forEach(b => b.onclick = () => jouerCoupClient(g, { pos: Number(b.dataset.pos) }));
-  zone.querySelectorAll("[data-col]").forEach(b => b.onclick = () => jouerCoupClient(g, { col: Number(b.dataset.col) }));
-  zone.querySelectorAll("[data-choix]").forEach(b => b.onclick = () => jouerCoupClient(g, { choix: Number(b.dataset.choix) }));
-
-  const bA = document.getElementById("btnAbandonJeu");
-  if (bA) bA.onclick = async () => {
-    if (!confirm("Abandonner ? " + nomAmi + " gagnera la partie.")) return;
-    const { error } = await sb.rpc("abandonner_jeu_tsiky", { p_jeu_id: g.id });
-    if (error) { const ej = document.getElementById("errJeu"); if (ej) ej.textContent = erreurFrancaise(error); return; }
-    envoyerPush(autreIdDe(g), { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "🎮 " + NOMS_JEUX[g.jeu] + " : " + ((monProfil && monProfil.pseudo) || "Un membre") + " a abandonné la partie" });
-    rafraichirJeu(g.id);
-  };
-  const bR = document.getElementById("btnRevanche");
-  if (bR) bR.onclick = async () => {
-    bR.disabled = true; bR.textContent = "Création…";
-    const { data: jeuId, error } = await sb.rpc("creer_jeu_tsiky", { p_partenaire: autreIdDe(g), p_jeu: g.jeu });
-    if (error) { bR.disabled = false; bR.textContent = "🔄 Revanche"; const ej = document.getElementById("errJeu"); if (ej) ej.textContent = erreurFrancaise(error); return; }
-    const contenu = JSON.stringify({ id: jeuId, jeu: g.jeu });
-    const { error: errMsg } = await sb.from("messages").insert({
-      sender_id: user.id, receiver_id: autreIdDe(g), media_type: "jeu", content: contenu
-    });
-    if (!errMsg) {
-      ajouterBulle({ sender_id: user.id, receiver_id: autreIdDe(g), media_type: "jeu", content: contenu, created_at: new Date().toISOString() });
-      envoyerPush(autreIdDe(g), { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "🎮 Revanche : " + NOMS_JEUX[g.jeu] + " !" });
-    }
-    afficherJeu(jeuId);
-  };
-}
-
-async function jouerCoupClient(g, coup) {
-  const { data: ligne, error } = await sb.rpc("jouer_coup_tsiky", { p_jeu_id: g.id, p_coup: coup });
-  if (error) {
-    const ej = document.getElementById("errJeu");
-    if (ej) ej.textContent = erreurFrancaise(error);
-    rafraichirJeu(g.id); /* le vrai état du plateau reprend la main */
-    return;
-  }
-  if (ligne && document.getElementById("zoneJeu")) dessinerJeu(ligne);
-  if (ligne) {
-    const ami = autreIdDe(ligne);
-    if (ligne.statut === "en_cours") {
-      envoyerPush(ami, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "🎮 " + NOMS_JEUX[ligne.jeu] + " : c'est ton tour !" });
-    } else {
-      envoyerPush(ami, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "🎮 " + NOMS_JEUX[ligne.jeu] + " : la partie est finie — revanche ?" });
-    }
+function afficherGuide() {
+  try {
+    window.open(URL_GUIDE, "_blank", "noopener");
+  } catch (_) {
+    /* si l'app bloque l'ouverture, on change d'adresse : le navigateur
+       ouvre le Guide, Tsiky reste ouverte derrière */
+    try { location.href = URL_GUIDE; } catch (_2) {}
   }
 }
 
@@ -1875,7 +1650,6 @@ async function ouvrirConversation(partenaire) {
       : `<div class="barre-envoi">
           <textarea id="txtMsg" rows="1" placeholder="Écris ton message…"></textarea>
           <button id="btnPJ" class="secondaire" title="Joindre un fichier" aria-label="Joindre un fichier"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
-          <button id="btnJeux" class="secondaire" title="Jouer" aria-label="Jouer"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></button>
           <button id="btnEnvoyer" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
         </div>
         <input type="file" id="fichierMsg" accept="image/*" multiple hidden>
@@ -1916,7 +1690,6 @@ async function ouvrirConversation(partenaire) {
     txtMsg.style.height = Math.min(txtMsg.scrollHeight, 120) + "px";
   });
   btnPJ.onclick = choisirPieceJointe;
-  btnJeux.onclick = fenetreChoixJeu; /* v32 */
   fichierMsg.onchange = () => envoyerDepuis(fichierMsg);
   fichierCam.onchange = () => envoyerDepuis(fichierCam);
   fichierDoc.onchange = envoyerDocument;
@@ -1969,8 +1742,9 @@ function ajouterBulle(m) {
     const nom = (m.content || "Document").replace(/</g, "&lt;");
     c += `<a class="docLien" href="${m.media_url}" target="_blank" rel="noopener">${nom}</a>`;
   }
-  /* v32 : une invitation à jouer arrive comme un message — carte 🎮 cliquable */
-  if (m.media_type === "jeu") c += carteJeuHtml(m);
+  /* v34 : les jeux sont retirés — les vieilles invitations restent lisibles
+     comme une petite note grise dans l'historique du chat */
+  if (m.media_type === "jeu") c += `<div style="font-size:12px;color:var(--texte2);font-style:italic">🎮 Invitation à jouer (les jeux ont été retirés)</div>`;
   if (m.content && m.media_type !== "file" && m.media_type !== "jeu") c += `<div>${m.content.replace(/</g, "&lt;")}</div>`;
   /* v30.4 : ✓ = envoyé, ✓✓ = lu (sur MES bulles uniquement) */
   if (m.sender_id === user.id) c += `<div class="heure">${h}<span class="etatLu${m.lu ? " lu" : ""}">${m.lu ? "✓✓" : "✓"}</span></div>`;
@@ -1978,8 +1752,6 @@ function ajouterBulle(m) {
   div.innerHTML = c;
   const im = div.querySelector("img");
   if (im && m.media_url) { im.className = "clicPhoto"; im.onclick = () => zoomPhoto(m.media_url); }
-  const bJeu = div.querySelector("[data-jeuid]"); /* v32 : ouvrir la partie */
-  if (bJeu) bJeu.onclick = () => afficherJeu(bJeu.dataset.jeuid);
   zone.appendChild(div);
 }
 
