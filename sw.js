@@ -1,8 +1,9 @@
-/* v34 : JEUX RETIRÉS (décision de Binou) + bouton 📘 GUIDE (même couleur
-   marché que Annonces) + réglages regroupés dans une fenêtre ⚙️.
-   Le nom du cache change à chaque version : c'est ce qui pousse la mise à
-   jour sur les téléphones. */
-const CACHE = "tsiky-v34";
+/* v35 : LE GUIDE INCRUSTÉ DANS TSIKY (décision de Binou du 04/12) — le
+   bouton « 📘 Guide » ouvre le Guide en plein écran DANS l'app, fini le
+   nouvel onglet. Le Guide garde son propre cache hors ligne dans son
+   cadre. Le nom du cache change à chaque version : c'est ce qui pousse
+   la mise à jour sur les téléphones. */
+const CACHE = "tsiky-v35";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

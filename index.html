@@ -1,6 +1,15 @@
 <!DOCTYPE html>
-<!-- Tsiky v34 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
-     Vérification après publication : le bas de l'app doit afficher « Tsiky v34 ».
+<!-- Tsiky v35 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
+     Vérification après publication : le bas de l'app doit afficher « Tsiky v35 ».
+     v35 : LE GUIDE VIT MAINTENANT DANS TSIKY (décision de Binou du 04/12).
+     Fini le nouvel onglet : le bouton « 📘 Guide » ouvre le Guide EN PLEIN
+     ÉCRAN DANS TSIKY — barre bleu marine en haut, « ← » pour revenir au
+     chat, « À part » en secours. La flèche ← du téléphone ferme aussi
+     l'incrustation (jamais de sortie surprise de l'app). Premier
+     chargement : quelques secondes, ensuite en mémoire — ça s'ouvre en
+     un éclair, même hors connexion. Si l'élève touche « Ouvrir Tsiky »
+     dans une page de paiement du Guide, l'incrustation se referme toute
+     seule : retour au chat. Le Guide lui-même n'est PAS modifié (v4.24).
      v34 : DÉCISION DE BINOU — L'APP RESTE SÉRIEUSE. 1) LES JEUX SONT
      RETIRÉS (« trop enfantin ») : plus de bouton 🎮 dans le chat, plus de
      plateaux ; les vieilles invitations restent dans le chat comme une
@@ -350,13 +359,58 @@
   .chipNouveau { display: inline-block; margin-left: 7px; padding: 2px 8px; border-radius: 99px; background: #fff; color: #d9480f; font-size: 10px; font-weight: 800; letter-spacing: .6px; vertical-align: middle; animation: pulseNouveau 1.8s ease-in-out infinite; }
   #btnGuide .chipNouveau { color: #1e3a5f; }
   @keyframes pulseNouveau { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.09); opacity: .85; } }
+  /* ---- v35 : le Guide incrusté — un plein écran DANS Tsiky, avec une
+     barre de retour de la couleur du Guide (le même bleu marine que le
+     bouton). La flèche ← du téléphone ferme aussi l'incrustation. ---- */
+  #guideIncruste {
+    position: fixed; inset: 0; z-index: 300;
+    display: none; flex-direction: column;
+    background: var(--fond, #f1f5f9);
+  }
+  #giBarre {
+    flex: none; display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    background: linear-gradient(135deg, #1e3a5f, #2b4f7c);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(15,23,42,.35);
+  }
+  #giRetour {
+    flex: none; width: 40px; height: 40px; margin: 0; padding: 0;
+    border: none; border-radius: 50%;
+    background: rgba(255,255,255,.16); color: #fff;
+    font-size: 20px; font-weight: 700; cursor: pointer;
+  }
+  #giTitre { flex: 1; min-width: 0; line-height: 1.15; }
+  #giTitre strong { display: block; font-size: 15px; }
+  #giTitre span { display: block; font-size: 11px; opacity: .85; }
+  #giApart {
+    flex: none; padding: 7px 10px; border-radius: 9px;
+    background: rgba(255,255,255,.16); color: #fff;
+    font-size: 12px; font-weight: 700; text-decoration: none;
+  }
+  #giCorps { flex: 1; position: relative; min-height: 0; background: #fff; }
+  #giCadre { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #giChargement {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 24px; text-align: center;
+    background: #fff; color: #1e293b;
+  }
+  #giChargement .giRond {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid #dbe4ef; border-top-color: #1e3a5f;
+    animation: giTourne .9s linear infinite;
+  }
+  @keyframes giTourne { to { transform: rotate(360deg); } }
+  #giChargement p { margin: 0; font-size: 13px; line-height: 1.5; color: #64748b; }
+  #giChargement a { color: #1e3a5f; font-weight: 700; }
 </style>
 </head>
 <body>
 <div class="card" id="app">Chargement…</div>
 <div id="zonePopup"></div>
 <div id="footer">
-  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v34</span>
+  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v35</span>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
@@ -1403,23 +1457,146 @@ async function afficherAnnonce(id) {
   }
 }
 
-/* ---------- v34 : le GUIDE scolaire de Binou ----------
-   Le Guide vit sur sa propre page GitHub Pages. DÉCISION du 01/12 (avec
-   Binou) : tant que le chargement du Guide reste lourd (11 Mo de cours
-   re-téléchargés à chaque ouverture), on NE l'incruste PAS dans Tsiky —
-   le bouton ouvre le Guide en plein écran dans un nouvel onglet, où il
-   tourne à sa vraie taille. Quand le chargement sera allégé (service
-   worker réparé + chargement intelligent), on remettra l'incrustation :
-   il suffira de recoller un petit écran ici. */
-const URL_GUIDE = "https://tomainazo2580.github.io/guide/";
+/* ---------- v35 : le GUIDE incrusté dans Tsiky ----------
+   DÉCISION de Binou (04/12/2026) : fini le nouvel onglet. Le bouton
+   « 📘 Guide » ouvre le Guide EN PLEIN ÉCRAN DANS TSIKY, avec une barre
+   de retour de la couleur du Guide et la flèche ← du téléphone qui
+   ramène au chat. Le Guide ne change pas d'un octet : il tourne dans
+   son cadre, avec son propre cache hors ligne.
+   Le premier chargement peut prendre quelques secondes (les cours
+   arrivent), ensuite c'est en mémoire : ça s'ouvre en un éclair.
+   SI l'élève, dans une page de paiement du Guide, touche « Ouvrir
+   Tsiky », le cadre se ferme tout seul : le voilà de retour dans son
+   chat, comme s'il avait simplement quitté le Guide. */
+/* Adresse RELATIVE : le Guide vit juste à côté de Tsiky sur le même
+   domaine (…/tsiky/ → …/guide/). Même origine = même mémoire, la
+   premium du Guide marche telle quelle dans le cadre. */
+const URL_GUIDE = "../guide/";
+let giEcran = null;
+let giPret = false;   /* le cadre affiche bien le Guide */
+let giChaine = 0;     /* plafond du nettoyage d'historique */
+
+function giSurPopstate(e) {
+  const ouverte = !!(giEcran && giEcran.style.display !== "none");
+
+  if (e.state && e.state.vueTsikyGuide) {
+    /* Une entrée de l'épisode Guide remonte : si le cadre est ouvert, on
+       le referme (l'élève quitte le Guide). Sinon l'entrée est périmée
+       (le cadre a déjà été refermé) : on la saute en silence. */
+    if (ouverte) fermerGuide(false);
+    if (giChaine < 8) {
+      giChaine++;
+      try { history.back(); } catch (_) {}
+    }
+    return;
+  }
+
+  /* Retour à la base du chat. */
+  giChaine = 0;
+  if (ouverte) fermerGuide(false);
+}
+
+/* Une pression de ← pendant que le Guide est ouvert = quitter le Guide.
+   On écoute l'historique de la fenêtre principale ET, si besoin, celui du
+   cadre (posé au chargement du Guide). */
+window.addEventListener("popstate", giSurPopstate);
+
+function giConstruire() {
+  giEcran = document.createElement("div");
+  giEcran.id = "guideIncruste";
+  giEcran.innerHTML = `
+    <div id="giBarre">
+      <button id="giRetour" title="Retour à Tsiky">←</button>
+      <div id="giTitre"><strong>Guide</strong><span>Tous tes cours, dans Tsiky</span></div>
+      <a id="giApart" href="${URL_GUIDE}" target="_blank" rel="noopener">À part</a>
+    </div>
+    <div id="giCorps">
+      <iframe id="giCadre" title="Guide" src="about:blank"></iframe>
+      <div id="giChargement">
+        <div class="giRond"></div>
+        <p>Le Guide se prépare…<br>La première ouverture prend quelques secondes,<br>ensuite il s'ouvre en un éclair, même hors connexion.</p>
+        <a id="giLienSecours" href="${URL_GUIDE}" target="_blank" rel="noopener">Ça ne s'ouvre pas ? Ouvrir le Guide à part</a>
+      </div>
+    </div>`;
+  document.body.appendChild(giEcran);
+  document.getElementById("giRetour").onclick = () => fermerGuide(true);
+  document.getElementById("giCadre").addEventListener("load", () => {
+    const cadre = document.getElementById("giCadre");
+    const c = document.getElementById("giChargement");
+    let ok = false;
+    try {
+      const loc = cadre.contentWindow.location;
+      ok = !!(loc && loc.pathname && loc.pathname.indexOf("/guide/") === 0);
+    } catch (_) {}
+    if (c) {
+      if (ok) c.style.display = "none";
+      else c.querySelector("p").innerHTML = "Impossible d'afficher le Guide ici.<br>Vérifie ta connexion, ou ouvre-le à part :";
+    }
+    giPret = ok;
+    if (!ok && giEcran.style.display !== "none" && c && c.style.display === "none") {
+      /* Le cadre vient d'être remis à vide par la flèche ← du téléphone
+         (restauration de l'historique) : l'élève est en train de quitter
+         le Guide — on referme l'incrustation immédiatement. */
+      fermerGuide(false);
+      return;
+    }
+    if (!ok) return;
+    /* La flèche ← du téléphone peut aussi traverser des pages du Guide :
+       on écoute l'historique DU CADRE pour fermer ou nettoyer au bon
+       moment (même origine = on a le droit). */
+    try { cadre.contentWindow.addEventListener("popstate", giSurPopstate); } catch (_) {}
+    /* Le Guide et Tsiky vivent sur le même domaine : on surveille les
+       liens que l'élève touche DANS le cadre. Si le Guide propose d'ouvrir
+       Tsiky (« 💬 Ouvrir Tsiky » d'une page de paiement, « 💬 Écrire sur
+       Tsiky »), on ne quitte pas le cadre : on referme simplement
+       l'incrustation, et le voilà de retour dans son chat, avec sa
+       discussion déjà ouverte. Les liens sms:/externes passent normalement. */
+    try {
+      const doc = cadre.contentDocument;
+      if (doc) doc.addEventListener("click", (ev) => {
+        const lien = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+        if (!lien) return;
+        try {
+          const cible = new URL(lien.href, cadre.contentWindow.location.href);
+          if (cible.origin === location.origin && cible.pathname.indexOf("/guide/") !== 0) {
+            ev.preventDefault();
+            fermerGuide(true);
+          }
+        } catch (_) {}
+      }, true);
+    } catch (_) {}
+  });
+}
 
 function afficherGuide() {
+  if (!giEcran) giConstruire();
+  const cadre = document.getElementById("giCadre");
+  /* Si le cadre a quitté le Guide (ex. « Ouvrir Tsiky » dans un paiement),
+     on le ramène à l'accueil du Guide ; sinon on garde ce qui est affiché. */
+  let doitCharger = true;
   try {
-    window.open(URL_GUIDE, "_blank", "noopener");
-  } catch (_) {
-    /* si l'app bloque l'ouverture, on change d'adresse : le navigateur
-       ouvre le Guide, Tsiky reste ouverte derrière */
-    try { location.href = URL_GUIDE; } catch (_2) {}
+    const loc = cadre.contentWindow.location;
+    if (loc && loc.pathname && loc.pathname.indexOf("/guide/") === 0) doitCharger = false;
+  } catch (_) {}
+  if (doitCharger) {
+    document.getElementById("giChargement").style.display = "";
+    giPret = false;
+    cadre.src = URL_GUIDE;
+  }
+  giEcran.style.display = "flex";
+  /* La flèche ← du téléphone doit fermer l'incrustation : on mémorise
+     l'ouverture dans l'historique du navigateur (même mécanique que le
+     paywall du Guide). */
+  if (!history.state || !history.state.vueTsikyGuide) {
+    try { history.pushState({ vueTsikyGuide: true }, "", location.href); } catch (_) {}
+  }
+}
+
+function fermerGuide(viaBouton) {
+  if (!giEcran || giEcran.style.display === "none") return;
+  giEcran.style.display = "none";
+  if (viaBouton && history.state && history.state.vueTsikyGuide) {
+    try { history.back(); } catch (_) {}
   }
 }
 
