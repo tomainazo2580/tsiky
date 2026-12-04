@@ -1,6 +1,15 @@
 <!DOCTYPE html>
-<!-- Tsiky v36 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
-     Vérification après publication : le bas de l'app doit afficher « Tsiky v36 ».
+<!-- Tsiky v37 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
+     Vérification après publication : le bas de l'app doit afficher « Tsiky v37 ».
+     v37 : SALAMA VIT MAINTENANT DANS TSIKY, COMME LE GUIDE (décision de
+     Binou). Nouveau bouton « Salama » blanc à croix rouge, tout de suite
+     sous le bouton Guide : il ouvre Salama en plein écran DANS l'app,
+     même mécanique que le Guide (barre de retour blanche à croix rouge,
+     « ← » pour revenir au chat, la flèche du téléphone referme aussi).
+     Ouvrir Salama depuis Tsiky déverrouille le bonus sur le téléphone ;
+     hors Tsiky, l'écran d'activation reste le chemin normal.
+     « Se déconnecter » quitte l'accueil : il se range tout en bas de la
+     fenêtre Réglages, après « Changer mon mot de passe ». Aucun SQL.
      v36 : DÉCISION DE BINOU — UNE SEULE APP, UNE SEULE PORTE. Le bouton
      « À part » est BANNI de la barre bleu marine (il suggérait que le
      Guide existerait ailleurs, contraire à l'objectif « app unique
@@ -365,6 +374,19 @@
   .chipNouveau { display: inline-block; margin-left: 7px; padding: 2px 8px; border-radius: 99px; background: #fff; color: #d9480f; font-size: 10px; font-weight: 800; letter-spacing: .6px; vertical-align: middle; animation: pulseNouveau 1.8s ease-in-out infinite; }
   #btnGuide .chipNouveau { color: #1e3a5f; }
   @keyframes pulseNouveau { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.09); opacity: .85; } }
+  /* ---- v37 : le bouton Salama — BLANC à croix rouge (le choix de Binou),
+     la couleur de la santé. Bien visible tout de suite sous le bouton
+     Guide, et blanc = il ressort aussi bien en jour qu'en nuit. ---- */
+  #btnSalama {
+    background: #fff;
+    color: #1f2937;
+    border: 1px solid rgba(224,49,49,.30);
+    box-shadow: 0 3px 12px rgba(224,49,49,.22);
+    padding: 14px;
+    font-weight: 800;
+  }
+  #btnSalama .croixSalama { width: 19px; height: 19px; vertical-align: -3px; margin-right: 9px; }
+  .croixSalama { fill: #e03131; }
   /* ---- v35 : le Guide incrusté — un plein écran DANS Tsiky, avec une
      barre de retour de la couleur du Guide (le même bleu marine que le
      bouton). La flèche ← du téléphone ferme aussi l'incrustation. ---- */
@@ -406,13 +428,54 @@
   @keyframes giTourne { to { transform: rotate(360deg); } }
   #giChargement p { margin: 0; font-size: 13px; line-height: 1.5; color: #64748b; }
   #giChargement a { color: #1e3a5f; font-weight: 700; }
+
+  /* ---- v37 : Salama incrustée — exactement la même mécanique que le
+     Guide (v35), mais la barre porte la couleur de Salama : blanc à
+     croix rouge, comme son bouton. ---- */
+  #salamaIncruste {
+    position: fixed; inset: 0; z-index: 300;
+    display: none; flex-direction: column;
+    background: var(--fond, #f1f5f9);
+  }
+  #siBarre {
+    flex: none; display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    background: #fff; color: #1f2937;
+    box-shadow: 0 2px 8px rgba(15,23,42,.18);
+  }
+  #siBarre .croixSalama { width: 21px; height: 21px; flex: none; }
+  #siRetour {
+    flex: none; width: 40px; height: 40px; margin: 0; padding: 0;
+    border: none; border-radius: 50%;
+    background: rgba(15,23,42,.08); color: #1f2937;
+    font-size: 20px; font-weight: 700; cursor: pointer;
+  }
+  #siTitre { flex: 1; min-width: 0; line-height: 1.15; }
+  #siTitre strong { display: block; font-size: 15px; }
+  #siTitre span { display: block; font-size: 11px; color: #64748b; }
+  #siCorps { flex: 1; position: relative; min-height: 0; background: #fff; }
+  #siCadre { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #siChargement {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 24px; text-align: center;
+    background: #fff; color: #1e293b;
+  }
+  #siChargement .siRond {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid #f3d6d3; border-top-color: #e03131;
+    animation: siTourne .9s linear infinite;
+  }
+  @keyframes siTourne { to { transform: rotate(360deg); } }
+  #siChargement p { margin: 0; font-size: 13px; line-height: 1.5; color: #64748b; }
+  #siChargement a { color: #e03131; font-weight: 700; }
 </style>
 </head>
 <body>
 <div class="card" id="app">Chargement…</div>
 <div id="zonePopup"></div>
 <div id="footer">
-  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v36</span>
+  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v37</span>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
@@ -1042,6 +1105,14 @@ async function majEtatNotif(idCible) {
 
 /* v34 : les réglages de l'accueil dans UNE fenêtre (idée de Binou —
    « les partage et cie dans une nouvelle fenêtre ») */
+/* ---------- v37 : la déconnexion quitte l'accueil et se range tout en
+   bas des Réglages (décision de Binou), après le mot de passe. ---------- */
+async function seDeconnecter() {
+  if (canal) { await sb.removeChannel(canal); canal = null; }
+  rangFondateur = null; /* v30 : le rang est propre à chaque compte (comptes de test) */
+  sb.auth.signOut();
+}
+
 function fenetreReglages() {
   const v = document.createElement("div");
   v.className = "voile";
@@ -1053,12 +1124,14 @@ function fenetreReglages() {
       <button id="rgPartage" class="secondaire">📱 Partager Tsiky (QR)</button>
       <button id="rgMdp" class="secondaire">🔑 Changer mon mot de passe</button>
       <p style="font-size:12px;color:var(--texte2);text-align:center;margin-top:8px" id="rgEtatNotif"></p>
+      <button id="rgDeco" class="secondaire" style="margin-top:10px;color:#c92a2a">Se déconnecter</button>
     </div>`;
   document.body.appendChild(v);
   document.getElementById("rgFermer").onclick = () => v.remove();
   document.getElementById("rgNotif").onclick = () => { v.remove(); fenetreNotifications(); };
   document.getElementById("rgPartage").onclick = () => { v.remove(); afficherPartage(); };
   document.getElementById("rgMdp").onclick = () => { v.remove(); fenetreChangerMdp(); };
+  document.getElementById("rgDeco").onclick = () => { v.remove(); seDeconnecter(); };
   majEtatNotif("rgEtatNotif");
 }
 
@@ -1152,17 +1225,18 @@ function accueil(profil) {
     <button id="btnDisc">Mes discussions <span class="pastille" id="pastilleDisc" style="display:none"></span></button>
     <button id="btnAnnonces">🛒 Annonces<span class="chipNouveau" id="chipNouveauAnn">NOUVEAU</span></button>
     <button id="btnGuide">📘 Guide<span class="chipNouveau" id="chipNouveauGuide">NOUVEAU</span></button>
+    <button id="btnSalama"><svg class="croixSalama" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Salama</button>
     <button id="btnNouvelle" class="secondaire">Nouvelle discussion</button>
     <button id="btnInviter">Inviter un ami 🎁</button>
     <button id="btnReglages" class="secondaire">⚙️ Réglages</button>
-    ${profil.role === "admin" ? `<button id="btnAdmin" class="secondaire">Espace admin</button>` : ""}
-    <button id="deco" class="secondaire">Se déconnecter</button>`;
+    ${profil.role === "admin" ? `<button id="btnAdmin" class="secondaire">Espace admin</button>` : ""}`;
   document.getElementById("btnChangerPhoto").onclick = () => changerPhoto(profil);
   document.getElementById("btnChangerPseudo").onclick = () => renommerPseudo(profil);
   if (profil.avatar_url) document.getElementById("monAvatar").onclick = () => zoomPhoto(profil.avatar_url);
   btnDisc.onclick = afficherDiscussions;
   document.getElementById("btnAnnonces").onclick = afficherAnnonces; /* v31 */
   document.getElementById("btnGuide").onclick = afficherGuide; /* v34 */
+  document.getElementById("btnSalama").onclick = afficherSalama; /* v37 */
   /* v31.1 : les étiquettes « NOUVEAU » s'effacent toutes seules après 21 jours
      sur chaque téléphone — l'effet « c'est nouveau » ne dure pas des mois, et
      Binou n'a rien à retoucher dans le code pour ça. (v34 : aussi pour Guide) */
@@ -1180,11 +1254,6 @@ function accueil(profil) {
   document.getElementById("btnReglages").onclick = fenetreReglages; /* v34 */
   calculerRangFondateur().then(afficherBadgeFondateur);
   if (profil.role === "admin") btnAdmin.onclick = afficherAdmin;
-  deco.onclick = async () => {
-    if (canal) { await sb.removeChannel(canal); canal = null; }
-    rangFondateur = null; /* v30 : le rang est propre à chaque compte (comptes de test) */
-    sb.auth.signOut();
-  };
   verifierAnnonce();
   recalculerNonLus();
 }
@@ -1474,6 +1543,10 @@ async function afficherAnnonce(id) {
    domaine (…/tsiky/ → …/guide/). Même origine = même mémoire, la
    premium du Guide marche telle quelle dans le cadre. */
 const URL_GUIDE = "../guide/";
+/* v37 : Salama vit juste à côté de Tsiky sur le même domaine, comme le
+   Guide. Même origine = Tsiky peut déverrouiller le bonus sur le
+   téléphone du membre (la clé d'activation vit dans la même mémoire). */
+const URL_SALAMA = "../salama/";
 let giEcran = null;
 let giPret = false;   /* le cadre affiche bien le Guide */
 let giChaine = 0;     /* plafond du nettoyage d'historique */
@@ -1597,6 +1670,137 @@ function fermerGuide(viaBouton) {
   if (!giEcran || giEcran.style.display === "none") return;
   giEcran.style.display = "none";
   if (viaBouton && history.state && history.state.vueTsikyGuide) {
+    try { history.back(); } catch (_) {}
+  }
+}
+
+/* ---------- v37 : SALAMA INCRUSTÉE — le bonus santé vit dans Tsiky avec
+   exactement la même mécanique que le Guide (barre de retour, plein
+   écran, la flèche ← du téléphone referme). L'écran d'attente garde le
+   seul lien de secours, qui n'apparaît QUE si Salama échoue à
+   s'afficher dans le cadre. ---------- */
+let siEcran = null;
+let siPret = false;   /* le cadre affiche bien Salama */
+let siChaine = 0;     /* plafond du nettoyage d'historique */
+
+function siSurPopstate(e) {
+  const ouverte = !!(siEcran && siEcran.style.display !== "none");
+
+  if (e.state && e.state.vueTsikySalama) {
+    /* Une entrée de l'épisode Salama remonte : si le cadre est ouvert, on
+       le referme (le membre quitte Salama). Sinon l'entrée est périmée
+       (le cadre a déjà été refermé) : on la saute en silence. */
+    if (ouverte) fermerSalama(false);
+    if (siChaine < 8) {
+      siChaine++;
+      try { history.back(); } catch (_) {}
+    }
+    return;
+  }
+
+  /* Retour à la base du chat. */
+  siChaine = 0;
+  if (ouverte) fermerSalama(false);
+}
+
+/* Une pression de ← pendant que Salama est ouverte = quitter Salama. */
+window.addEventListener("popstate", siSurPopstate);
+
+function siConstruire() {
+  siEcran = document.createElement("div");
+  siEcran.id = "salamaIncruste";
+  siEcran.innerHTML = `
+    <div id="siBarre">
+      <button id="siRetour" title="Retour à Tsiky">←</button>
+      <svg class="croixSalama" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+      <div id="siTitre"><strong>Salama</strong><span>La santé de la famille, dans Tsiky</span></div>
+    </div>
+    <div id="siCorps">
+      <iframe id="siCadre" title="Salama" src="about:blank"></iframe>
+      <div id="siChargement">
+        <div class="siRond"></div>
+        <p>Salama se prépare…<br>La première ouverture prend quelques secondes,<br>ensuite elle s'ouvre en un éclair, même hors connexion.</p>
+        <a id="siLienSecours" href="${URL_SALAMA}" target="_blank" rel="noopener">Ça ne s'ouvre pas ? Ouvrir Salama à part</a>
+      </div>
+    </div>`;
+  document.body.appendChild(siEcran);
+  document.getElementById("siRetour").onclick = () => fermerSalama(true);
+  document.getElementById("siCadre").addEventListener("load", () => {
+    const cadre = document.getElementById("siCadre");
+    const c = document.getElementById("siChargement");
+    let ok = false;
+    try {
+      const loc = cadre.contentWindow.location;
+      ok = !!(loc && loc.pathname && loc.pathname.indexOf("/salama/") === 0);
+    } catch (_) {}
+    if (c) {
+      if (ok) c.style.display = "none";
+      else c.querySelector("p").innerHTML = "Impossible d'afficher Salama ici.<br>Vérifie ta connexion, ou ouvre-la à part :";
+    }
+    siPret = ok;
+    if (!ok && siEcran.style.display !== "none" && c && c.style.display === "none") {
+      /* Le cadre vient d'être remis à vide par la flèche ← du téléphone :
+         le membre est en train de quitter Salama — on referme. */
+      fermerSalama(false);
+      return;
+    }
+    if (!ok) return;
+    /* La flèche ← du téléphone peut aussi traverser des pages de Salama :
+       on écoute l'historique DU CADRE (même origine = on a le droit). */
+    try { cadre.contentWindow.addEventListener("popstate", siSurPopstate); } catch (_) {}
+    /* Si Salama propose un lien vers Tsiky (écran d'activation), on ne
+       quitte pas le cadre : on referme simplement l'incrustation, le
+       membre se retrouve dans son chat. Les liens sms:/externes passent
+       normalement. */
+    try {
+      const doc = cadre.contentDocument;
+      if (doc) doc.addEventListener("click", (ev) => {
+        const lien = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+        if (!lien) return;
+        try {
+          const cible = new URL(lien.href, cadre.contentWindow.location.href);
+          if (cible.origin === location.origin && cible.pathname.indexOf("/salama/") !== 0) {
+            ev.preventDefault();
+            fermerSalama(true);
+          }
+        } catch (_) {}
+      }, true);
+    } catch (_) {}
+  });
+}
+
+function afficherSalama() {
+  /* Salama est le bonus des membres Tsiky : l'ouverture depuis Tsiky
+     déverrouille l'app sur ce téléphone (même origine = la même
+     mémoire que le cadre). Hors Tsiky, l'écran d'activation reste le
+     chemin normal — rien ne change pour lui. */
+  try { localStorage.setItem("salama_active", "oui"); } catch (_) {}
+  if (!siEcran) siConstruire();
+  const cadre = document.getElementById("siCadre");
+  /* Si le cadre a quitté Salama, on le ramène à l'accueil de Salama ;
+     sinon on garde ce qui est affiché. */
+  let doitCharger = true;
+  try {
+    const loc = cadre.contentWindow.location;
+    if (loc && loc.pathname && loc.pathname.indexOf("/salama/") === 0) doitCharger = false;
+  } catch (_) {}
+  if (doitCharger) {
+    document.getElementById("siChargement").style.display = "";
+    siPret = false;
+    cadre.src = URL_SALAMA;
+  }
+  siEcran.style.display = "flex";
+  /* La flèche ← du téléphone doit fermer l'incrustation (même mécanique
+     que le Guide). */
+  if (!history.state || !history.state.vueTsikySalama) {
+    try { history.pushState({ vueTsikySalama: true }, "", location.href); } catch (_) {}
+  }
+}
+
+function fermerSalama(viaBouton) {
+  if (!siEcran || siEcran.style.display === "none") return;
+  siEcran.style.display = "none";
+  if (viaBouton && history.state && history.state.vueTsikySalama) {
     try { history.back(); } catch (_) {}
   }
 }
