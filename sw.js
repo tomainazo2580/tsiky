@@ -1,9 +1,11 @@
-/* v35 : LE GUIDE INCRUSTÉ DANS TSIKY (décision de Binou du 04/12) — le
+/* v36 : LE BOUTON « À part » EST BANNI (décision de Binou) — une seule
+   app, une seule porte. La barre ne garde que « ← » et le titre.
+   v35 : LE GUIDE INCRUSTÉ DANS TSIKY (décision de Binou du 04/12) — le
    bouton « 📘 Guide » ouvre le Guide en plein écran DANS l'app, fini le
    nouvel onglet. Le Guide garde son propre cache hors ligne dans son
    cadre. Le nom du cache change à chaque version : c'est ce qui pousse
    la mise à jour sur les téléphones. */
-const CACHE = "tsiky-v35";
+const CACHE = "tsiky-v36";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

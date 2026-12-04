@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<!-- Tsiky v35 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
-     Vérification après publication : le bas de l'app doit afficher « Tsiky v35 ».
+<!-- Tsiky v36 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
+     Vérification après publication : le bas de l'app doit afficher « Tsiky v36 ».
+     v36 : DÉCISION DE BINOU — UNE SEULE APP, UNE SEULE PORTE. Le bouton
+     « À part » est BANNI de la barre bleu marine (il suggérait que le
+     Guide existerait ailleurs, contraire à l'objectif « app unique
+     indispensable »). La barre ne garde que « ← » et le titre. Le seul
+     lien de secours restant vit dans l'écran d'attente et n'apparaît
+     QUE si le Guide échoue à s'afficher dans le cadre.
      v35 : LE GUIDE VIT MAINTENANT DANS TSIKY (décision de Binou du 04/12).
      Fini le nouvel onglet : le bouton « 📘 Guide » ouvre le Guide EN PLEIN
      ÉCRAN DANS TSIKY — barre bleu marine en haut, « ← » pour revenir au
-     chat, « À part » en secours. La flèche ← du téléphone ferme aussi
+     chat. La flèche ← du téléphone ferme aussi
      l'incrustation (jamais de sortie surprise de l'app). Premier
      chargement : quelques secondes, ensuite en mémoire — ça s'ouvre en
      un éclair, même hors connexion. Si l'élève touche « Ouvrir Tsiky »
@@ -383,11 +389,7 @@
   #giTitre { flex: 1; min-width: 0; line-height: 1.15; }
   #giTitre strong { display: block; font-size: 15px; }
   #giTitre span { display: block; font-size: 11px; opacity: .85; }
-  #giApart {
-    flex: none; padding: 7px 10px; border-radius: 9px;
-    background: rgba(255,255,255,.16); color: #fff;
-    font-size: 12px; font-weight: 700; text-decoration: none;
-  }
+
   #giCorps { flex: 1; position: relative; min-height: 0; background: #fff; }
   #giCadre { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   #giChargement {
@@ -410,7 +412,7 @@
 <div class="card" id="app">Chargement…</div>
 <div id="zonePopup"></div>
 <div id="footer">
-  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v35</span>
+  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v36</span>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
@@ -1508,7 +1510,6 @@ function giConstruire() {
     <div id="giBarre">
       <button id="giRetour" title="Retour à Tsiky">←</button>
       <div id="giTitre"><strong>Guide</strong><span>Tous tes cours, dans Tsiky</span></div>
-      <a id="giApart" href="${URL_GUIDE}" target="_blank" rel="noopener">À part</a>
     </div>
     <div id="giCorps">
       <iframe id="giCadre" title="Guide" src="about:blank"></iframe>
