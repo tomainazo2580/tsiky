@@ -1,6 +1,30 @@
 <!DOCTYPE html>
-<!-- Tsiky v37 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
-     Vérification après publication : le bas de l'app doit afficher « Tsiky v37 ».
+<!-- Tsiky v38 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
+     Vérification après publication : le bas de l'app doit afficher « Tsiky v38 ».
+     v38 : LA VAGUE 1 « CONFORT VISIBLE » DU CHAT + RÉACTIONS (GO de Binou,
+     idée née de sa question « je suis plus à l'aise avec WhatsApp, qu'est-ce
+     qui manque ? »). 7 améliorations, aucune ne change ce qui existe déjà :
+     1) La liste des discussions affiche le DERNIER MESSAGE + l'heure au lieu
+        du numéro de téléphone (📷 Photo / 📄 Document pour les pièces jointes).
+     2) RÉPONDRE à un message : appui long sur une bulle (ou clic droit sur
+        ordinateur) → « Répondre » → la réponse cite le message au-dessus de
+        la bulle ; touche la citation pour revenir au message d'origine.
+     3) COPIER un message : même menu → « Copier le texte » (+ petit toast).
+     4) RÉAGIR : même menu → 👍 ❤️ 😂 😮 😢 ; les réactions s'affichent sous la
+        bulle en pastilles ; re-touching ta réaction la retire.
+     5) LIENS CLIQUABLES : les adresses http/https des messages deviennent
+        cliquables (bleues, soulignées) — elles ouvrent le navigateur.
+     6) BULLES AMÉLIORÉES : chip de date AUJOURD'HUI / HIER au centre, messages
+        du même auteur regroupés, coins plus ronds, ombre légère — dans les 4
+        thèmes (jour, nuit, forêt, sépia) sans rien changer d'autre.
+     7) « EN TRAIN D'ÉCRIRE… » : trois points animés côté ami + le nom dans la
+        barre du haut pendant qu'il tape — passe par le canal temps réel
+        existant, RIEN n'est écrit en base.
+     NÉCESSITE LE SQL v38 AVANT (colonnes reply_* + reactions + permissions).
+     SANS le SQL : tout le reste marche exactement comme avant ; seules
+     Répondre/Réagir affichent une erreur claire (règle v32 des jeux).
+     Compatible avec les membres restés en v37 : ils voient l'ancien chat,
+     aucune erreur de leur côté, tout se met à jour quand leur app change.
      v37 : SALAMA VIT MAINTENANT DANS TSIKY, COMME LE GUIDE (décision de
      Binou). Nouveau bouton « Salama » blanc à croix rouge, tout de suite
      sous le bouton Guide : il ouvre Salama en plein écran DANS l'app,
@@ -281,10 +305,48 @@
      (100dvh suit la hauteur réelle : quand le clavier s'ouvre, elle rétrécit
      et la barre d'envoi reste visible, comme sur WhatsApp). Fini la fenêtre
      qui s'arrête à la moitié de l'écran. */
-  .zone-msgs { height: calc(100vh - 205px); height: calc(100dvh - 205px); min-height: 220px; overflow-y: auto; padding: 12px 2px; display: flex; flex-direction: column; gap: 8px; background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--ligneCahier) 27px, var(--ligneCahier) 28px); }
-  .bulle { max-width: 80%; padding: 11px 14px; border-radius: 14px; font-size: 15px; word-wrap: break-word; }
-  .bulle.autre { background: var(--bulleAutre); color: var(--texte); align-self: flex-start; border-bottom-left-radius: 4px; }
-  .bulle.moi { background: var(--bulleMoi); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .zone-msgs { height: calc(100vh - 205px); height: calc(100dvh - 205px); min-height: 220px; overflow-y: auto; padding: 12px 2px; display: flex; flex-direction: column; gap: 12px; background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--ligneCahier) 27px, var(--ligneCahier) 28px); }
+  /* v38 : bulles regroupées par auteur, chip de date, citation, réactions */
+  .bulle { max-width: 80%; padding: 10px 13px; border-radius: 16px; font-size: 15px; word-wrap: break-word; box-shadow: 0 1px 1px rgba(15,30,60,.10); user-select: none; -webkit-user-select: none; }
+  .bulle.autre { background: var(--bulleAutre); color: var(--texte); align-self: flex-start; border-bottom-left-radius: 5px; }
+  .bulle.moi { background: var(--bulleMoi); color: #fff; align-self: flex-end; border-bottom-right-radius: 5px; }
+  .grp { display: flex; flex-direction: column; gap: 4px; }
+  .grp.moi-g { align-items: flex-end; }
+  .grp.autre-g { align-items: flex-start; }
+  .bulle.queueG { border-top-left-radius: 5px; }
+  .bulle.queueD { border-top-right-radius: 5px; }
+  .chipJour { align-self: center; background: var(--secondaire); color: var(--texte2); font-size: 10.5px; font-weight: 800; letter-spacing: 1px; border-radius: 999px; padding: 4px 12px; margin: 2px 0; }
+  .quote { border-left: 3px solid var(--primaire); background: rgba(47,95,196,.10); border-radius: 6px; padding: 5px 8px; margin-bottom: 5px; font-size: 12px; color: var(--texte); cursor: pointer; }
+  .bulle.moi .quote { border-left-color: #ffd166; background: rgba(255,255,255,.14); color: #eaf1ff; }
+  .quote .qNom { font-weight: 800; font-size: 11.5px; color: var(--primaire); margin-bottom: 1px; }
+  .bulle.moi .quote .qNom { color: #ffd166; }
+  .quote .qTxt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; opacity: .85; }
+  .lienMsg { color: inherit; text-decoration: underline; font-weight: 600; }
+  .bulle.autre .lienMsg { color: var(--primaire); }
+  .bulle.moi .lienMsg { color: #dbe9ff; }
+  .reacts { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .rctPill { background: var(--champ); border: 1px solid var(--bordure); border-radius: 999px; padding: 2px 8px; font-size: 13px; cursor: pointer; line-height: 1.25; }
+  .rctPill.mienne { border-color: var(--primaire); background: var(--secondaire); }
+  .rctPill b { font-size: 11px; margin-left: 3px; color: var(--texte2); }
+  .typingBulle { align-self: flex-start; background: var(--bulleAutre); border-radius: 16px; border-bottom-left-radius: 5px; padding: 11px 14px; display: flex; gap: 5px; align-items: center; }
+  .typingBulle i { width: 7px; height: 7px; border-radius: 50%; background: var(--texte2); display: block; animation: ptsTyping 1.1s infinite; }
+  .typingBulle i:nth-child(2) { animation-delay: .18s; }
+  .typingBulle i:nth-child(3) { animation-delay: .36s; }
+  @keyframes ptsTyping { 0%,60%,100% { opacity: .3; } 30% { opacity: 1; } }
+  .barreReponse { background: var(--secondaire); border-left: 3px solid var(--primaire); border-radius: 8px; margin: 0 2px 6px; padding: 7px 10px; display: flex; align-items: center; gap: 8px; }
+  .barreReponse .brTxt { flex: 1; min-width: 0; font-size: 12.5px; color: var(--texte); }
+  .barreReponse .brNom { font-weight: 800; font-size: 11.5px; color: var(--primaire); display: block; }
+  .barreReponse .brApercu { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--texte2); }
+  .barreReponse button { background: none; border: none; font-size: 16px; color: var(--texte2); cursor: pointer; padding: 2px 4px; }
+  .menuRct { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
+  .menuRct button { background: none; border: none; font-size: 26px; cursor: pointer; padding: 4px 6px; border-radius: 50%; }
+  .menuRct button.choisi { outline: 2px solid var(--primaire); }
+  .sousNom { display: block; font-size: 11px; font-weight: 400; color: var(--texte2); margin-top: 1px; }
+  @keyframes flashCible { 0%,100% { box-shadow: 0 0 0 0 rgba(47,95,196,0); } 40% { box-shadow: 0 0 0 3px var(--primaire); } }
+  .bulle.flash { animation: flashCible 1.2s ease; }
+  .droiteL { text-align: right; flex: 0 0 auto; }
+  .hListe { font-size: 11.5px; color: var(--texte2); }
+  .tel2.nouveau { color: var(--texte); font-weight: 600; }
   .bulle img { max-width: 100%; border-radius: 10px; display: block; margin-bottom: 4px; cursor: zoom-in; }
   .docLien { display: inline-block; max-width: 100%; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.15); color: #fff; font-weight: 600; text-decoration: none; word-break: break-all; font-size: 14px; }
   .bulle.autre .docLien { background: rgba(0,0,0,.06); color: var(--texte); }
@@ -475,7 +537,7 @@
 <div class="card" id="app">Chargement…</div>
 <div id="zonePopup"></div>
 <div id="footer">
-  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v37</span>
+  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v38</span>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
@@ -511,6 +573,10 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: 
 const app = document.getElementById("app");
 const zonePopup = document.getElementById("zonePopup");
 let user = null, monProfil = null, partenaireActuel = null, canal = null;
+/* v38 : état du chat amélioré — messages en mémoire pour le redessin, réponse
+   en cours, « en train d'écrire », garde-fou du menu d'appui long */
+let msgsActuels = [], reponseA = null, typingActif = false, typingMinuteur = null;
+let dernierTypingEnvoye = 0, menuRecent = false;
 let nonLus = {};
 let envoiEnCours = false; /* v27 : anti double-envoi */
 
@@ -1190,8 +1256,8 @@ function demarrerTempsReel() {
       (p) => {
         const m = p.new;
         if (partenaireActuel && m.sender_id === partenaireActuel.id) {
-          ajouterBulle(m);
-          defilerBas();
+          msgsActuels.push(m);
+          dessinerConversation();
           marquerLu(m.sender_id);
         } else {
           nonLus[m.sender_id] = (nonLus[m.sender_id] || 0) + 1;
@@ -1200,10 +1266,15 @@ function demarrerTempsReel() {
           if (document.getElementById("listeDisc")) afficherDiscussions();
         }
       })
-    /* v30.4 : quand un ami lit mes messages, mes ✓ deviennent ✓✓ en direct */
+    /* v30.4 : quand un ami lit mes messages, mes ✓ deviennent ✓✓ en direct
+       (v38 : ce canal apporte aussi les réactions de l'ami → rafraichir) */
     .on("postgres_changes",
       { event: "UPDATE", schema: "public", table: "messages", filter: "sender_id=eq." + user.id },
       () => rafraichirConversation())
+    /* v38 : « en train d'écrire… » de l'ami — passe par le canal, rien en base */
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      if (partenaireActuel && payload && payload.de === partenaireActuel.id) afficherTyping();
+    })
     .subscribe();
 }
 
@@ -1946,14 +2017,16 @@ async function afficherDiscussions() {
   btnNouveau.onclick = afficherNouveauContact;
   await recalculerNonLus();
   /* v28 : plafond 2000 messages récents — la liste reste légère après des mois */
+  /* v38 : la liste affiche le DERNIER MESSAGE + l'heure au lieu du numéro
+     (comme WhatsApp) — il faut donc aussi charger le contenu des messages */
   const { data: msgs, error: errMsgs } = await sb.from("messages")
-    .select("sender_id,receiver_id,created_at")
+    .select("sender_id,receiver_id,created_at,content,media_type")
     .or("sender_id.eq." + user.id + ",receiver_id.eq." + user.id)
     .order("created_at", { ascending: false }).limit(2000);
-  const ordre = [], vus = new Set();
+  const ordre = [], vus = new Set(), dernier = {};
   (msgs || []).forEach(m => {
     const pid = m.sender_id === user.id ? m.receiver_id : m.sender_id;
-    if (!vus.has(pid)) { vus.add(pid); ordre.push(pid); }
+    if (!vus.has(pid)) { vus.add(pid); ordre.push(pid); dernier[pid] = m; }
   });
   const cont = document.getElementById("listeDisc");
   if (!cont) return;
@@ -1974,12 +2047,26 @@ async function afficherDiscussions() {
   ordre.forEach(pid => {
     const p = (profs || []).find(x => x.id === pid);
     if (!p) return;
+    /* v38 : aperçu du dernier message + heure (hier → « hier », avant → jour) */
+    const dm = dernier[pid] || null;
+    let apercu = "", hAff = "";
+    if (dm) {
+      apercu = apercuDuMessage(dm);
+      const d = new Date(dm.created_at);
+      const auj0 = new Date(); auj0.setHours(0, 0, 0, 0);
+      const j0 = new Date(d); j0.setHours(0, 0, 0, 0);
+      const diff = Math.round((auj0 - j0) / 86400000);
+      hAff = diff === 0 ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+        : diff === 1 ? "hier"
+        : diff < 7 ? d.toLocaleDateString("fr-FR", { weekday: "short" })
+        : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+    }
     const div = document.createElement("div");
     div.className = "contact-item";
     div.innerHTML = `
       ${p.avatar_url ? `<img src="${p.avatar_url}">` : `<span class="rond-p">${(p.pseudo || "?")[0].toUpperCase()}</span>`}
-      <div class="infos"><div class="nom2">${p.pseudo}</div><div class="tel2">${p.phone || ""}</div></div>
-      ${nonLus[p.id] ? `<span class="pastille">${nonLus[p.id]}</span>` : ""}`;
+      <div class="infos"><div class="nom2">${p.pseudo}</div><div class="tel2${nonLus[pid] ? " nouveau" : ""}">${echapperTxt(apercu || p.phone || "")}</div></div>
+      <div class="droiteL">${hAff ? `<div class="hListe">${hAff}</div>` : ""}${nonLus[pid] ? `<span class="pastille">${nonLus[pid]}</span>` : ""}</div>`;
     div.onclick = () => ouvrirConversation(p);
     cont.appendChild(div);
     if (p.avatar_url) {
@@ -2023,10 +2110,14 @@ async function ouvrirConversation(partenaire) {
     <div class="entete">
       <button class="retour" id="retourDisc">←</button>
       ${partenaire.avatar_url ? `<img class="clicPhoto" id="avatarPair" src="${partenaire.avatar_url}" title="Agrandir">` : `<span class="rond-p">${(partenaire.pseudo || "?")[0].toUpperCase()}</span>`}
-      <span class="nom">${partenaire.pseudo}</span>
+      <span class="nom">${partenaire.pseudo}<span class="sousNom" id="sousNom"></span></span>
       <button class="btnBloc" id="btnBloc" title="Bloquer">${bloque ? "✅" : "🚫"}</button>
     </div>
     <div class="zone-msgs" id="zoneMsgs"><p style="color:var(--texte2);font-size:13px;text-align:center">Chargement…</p></div>
+    <div class="barreReponse" id="barreReponse" style="display:none">
+      <div class="brTxt"><span class="brNom" id="brNom"></span><span class="brApercu" id="brApercu"></span></div>
+      <button id="brAnn" aria-label="Ne plus répondre">✕</button>
+    </div>
     ${bloque
       ? `<p class="erreur">Tu as bloqué ce contact. Débloque-le (bouton vert) pour discuter.</p>`
       : `<div class="barre-envoi">
@@ -2070,7 +2161,15 @@ async function ouvrirConversation(partenaire) {
   txtMsg.addEventListener("input", () => {
     txtMsg.style.height = "auto";
     txtMsg.style.height = Math.min(txtMsg.scrollHeight, 120) + "px";
+    /* v38 : prévient l'ami que tu écris (max 1 fois / 2,2 s, via le canal
+       temps réel — rien n'est écrit en base) */
+    const t = Date.now();
+    if (canal && t - dernierTypingEnvoye > 2200) {
+      dernierTypingEnvoye = t;
+      try { canal.send({ type: "broadcast", event: "typing", payload: { de: user.id } }).catch(() => {}); } catch (e2) {}
+    }
   });
+  document.getElementById("brAnn").onclick = retirerBarreReponse;
   btnPJ.onclick = choisirPieceJointe;
   fichierMsg.onchange = () => envoyerDepuis(fichierMsg);
   fichierCam.onchange = () => envoyerDepuis(fichierCam);
@@ -2082,13 +2181,33 @@ async function ouvrirConversation(partenaire) {
     .order("created_at", { ascending: false }).limit(500);
   const zone = document.getElementById("zoneMsgs");
   if (!zone) return;
+  /* v38 : clic sur une pastille de réaction → bascule ; clic sur une citation
+     → retour au message d'origine (délégation sur la zone, une seule fois) */
+  zone.addEventListener("click", (e) => {
+    const pill = e.target.closest(".rctPill");
+    if (pill) {
+      const bulle = pill.closest(".bulle");
+      if (bulle && bulle._msg) basculerReaction(bulle._msg, pill.dataset.rct);
+      return;
+    }
+    const q = e.target.closest(".quote");
+    if (q && q.dataset.cible) {
+      const cible = zone.querySelector('[data-mid="' + q.dataset.cible + '"]');
+      if (cible) {
+        cible.scrollIntoView({ block: "center", behavior: "smooth" });
+        cible.classList.remove("flash"); void cible.offsetWidth; cible.classList.add("flash");
+      }
+    }
+  });
   if (errMsgs) {
     zone.innerHTML = `<p style="color:var(--erreur);font-size:13px;text-align:center">Impossible de charger l'historique — ${erreurFrancaise(errMsgs)}<br>Mais tu peux quand même écrire ci-dessous.</p>`;
     return;
   }
   zone.innerHTML = "";
-  (msgs || []).reverse().forEach(ajouterBulle);
-  defilerBas();
+  /* v38 : tout le dessin passe par dessinerConversation (chip de date +
+     regroupement) ; les messages restent en mémoire pour Répondre/Réagir */
+  msgsActuels = (msgs || []).slice().reverse();
+  dessinerConversation();
   marquerLu(partenaire.id);
 }
 
@@ -2112,29 +2231,226 @@ function choisirPieceJointe() {
   document.getElementById("cAnn").onclick = () => v.remove();
 }
 
-function ajouterBulle(m) {
-  const zone = document.getElementById("zoneMsgs");
-  if (!zone) return;
+/* ---------- v38 : outils d'affichage ---------- */
+/* échappe le HTML AVANT toute injection (le & d'abord, sinon double échap.) */
+function echapperTxt(t) {
+  return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+/* rend les liens http/https cliquables (le texte est DÉJÀ échappé) */
+function lierLesLiens(tEsc) {
+  return tEsc.replace(/(https?:\/\/[^\s<]+)/g, (u) =>
+    '<a class="lienMsg" href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>');
+}
+/* libellé du jour pour les chips : AUJOURD'HUI / HIER / « lun. 8 déc. » */
+function libelleJour(d) {
+  const jour = new Date(d);
+  if (isNaN(jour.getTime())) return "";
+  jour.setHours(0, 0, 0, 0);
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const diff = Math.round((auj - jour) / 86400000);
+  if (diff === 0) return "AUJOURD'HUI";
+  if (diff === 1) return "HIER";
+  return jour.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }).toUpperCase();
+}
+/* aperçu court d'un message pour la liste des discussions */
+function apercuDuMessage(m) {
+  if (!m) return "";
+  if (m.media_type === "image") return "📷 Photo";
+  if (m.media_type === "file") return "📄 " + (m.content || "Document");
+  if (m.media_type === "jeu") return "🎮 Invitation (retirée)";
+  return m.content || "";
+}
+
+/* ---------- Bulles (v38 : citation, liens, réactions, menu d'appui long) ---------- */
+function bulleDiv(m) {
   const div = document.createElement("div");
   div.className = "bulle " + (m.sender_id === user.id ? "moi" : "autre");
+  div.dataset.mid = m.id || "";
+  div._msg = m;
   const h = new Date(m.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   let c = "";
+  /* citation « Répondre » */
+  if (m.reply_text) {
+    c += `<div class="quote" data-cible="${echapperTxt(m.reply_to_id || "")}"><div class="qNom">${echapperTxt(m.reply_nom || "")}</div><div class="qTxt">${echapperTxt(m.reply_text)}</div></div>`;
+  }
   if (m.media_type === "image" && m.media_url) c += `<img src="${m.media_url}">`;
   if (m.media_type === "file" && m.media_url) {
-    const nom = (m.content || "Document").replace(/</g, "&lt;");
+    const nom = echapperTxt(m.content || "Document");
     c += `<a class="docLien" href="${m.media_url}" target="_blank" rel="noopener">${nom}</a>`;
   }
   /* v34 : les jeux sont retirés — les vieilles invitations restent lisibles
      comme une petite note grise dans l'historique du chat */
   if (m.media_type === "jeu") c += `<div style="font-size:12px;color:var(--texte2);font-style:italic">🎮 Invitation à jouer (les jeux ont été retirés)</div>`;
-  if (m.content && m.media_type !== "file" && m.media_type !== "jeu") c += `<div>${m.content.replace(/</g, "&lt;")}</div>`;
+  if (m.content && m.media_type !== "file" && m.media_type !== "jeu") c += `<div>${lierLesLiens(echapperTxt(m.content))}</div>`;
+  /* v38 : réactions en pastilles sous le contenu */
+  const rct = m.reactions || {};
+  const actifs = Object.keys(rct).filter(e2 => Array.isArray(rct[e2]) && rct[e2].length > 0);
+  if (actifs.length) {
+    c += `<div class="reacts">` + actifs.map(e2 => {
+      const qui = rct[e2] || [];
+      return `<span class="rctPill${qui.indexOf(user.id) >= 0 ? " mienne" : ""}" data-rct="${e2}">${e2}${qui.length > 1 ? "<b>" + qui.length + "</b>" : ""}</span>`;
+    }).join("") + `</div>`;
+  }
   /* v30.4 : ✓ = envoyé, ✓✓ = lu (sur MES bulles uniquement) */
   if (m.sender_id === user.id) c += `<div class="heure">${h}<span class="etatLu${m.lu ? " lu" : ""}">${m.lu ? "✓✓" : "✓"}</span></div>`;
   else c += `<div class="heure">${h}</div>`;
   div.innerHTML = c;
   const im = div.querySelector("img");
-  if (im && m.media_url) { im.className = "clicPhoto"; im.onclick = () => zoomPhoto(m.media_url); }
-  zone.appendChild(div);
+  if (im && m.media_url) { im.className = "clicPhoto"; im.onclick = () => { if (menuRecent) return; zoomPhoto(m.media_url); }; }
+  /* v38 : appui long (téléphone) ou clic droit (ordinateur) → menu */
+  let minuteurLP = null;
+  div.addEventListener("touchstart", () => {
+    minuteurLP = setTimeout(() => { minuteurLP = null; menuBulle(m); }, 550);
+  }, { passive: true });
+  const annuleLP = () => { if (minuteurLP) { clearTimeout(minuteurLP); minuteurLP = null; } };
+  div.addEventListener("touchend", annuleLP, { passive: true });
+  div.addEventListener("touchmove", annuleLP, { passive: true });
+  div.addEventListener("contextmenu", (e) => { e.preventDefault(); menuBulle(m); });
+  return div;
+}
+
+/* v38 : dessine TOUTE la conversation — chip de date au changement de jour,
+   bulles du même auteur regroupées, indicateur « en train d'écrire » en bas */
+function dessinerConversation() {
+  const zone = document.getElementById("zoneMsgs");
+  if (!zone) return;
+  zone.innerHTML = "";
+  let jourCourant = null, groupeCourant = null, auteurCourant = null;
+  msgsActuels.forEach(m => {
+    const jour = libelleJour(m.created_at);
+    if (jour && jour !== jourCourant) {
+      jourCourant = jour; auteurCourant = null;
+      const chip = document.createElement("div");
+      chip.className = "chipJour";
+      chip.textContent = jour;
+      zone.appendChild(chip);
+    }
+    if (!groupeCourant || m.sender_id !== auteurCourant) {
+      auteurCourant = m.sender_id;
+      groupeCourant = document.createElement("div");
+      groupeCourant.className = "grp " + (m.sender_id === user.id ? "moi-g" : "autre-g");
+      zone.appendChild(groupeCourant);
+    }
+    const div = bulleDiv(m);
+    if (groupeCourant.children.length === 0) div.classList.add(m.sender_id === user.id ? "queueD" : "queueG");
+    groupeCourant.appendChild(div);
+  });
+  const ty = document.createElement("div");
+  ty.className = "typingBulle";
+  ty.id = "bulleTyping";
+  ty.style.display = typingActif ? "flex" : "none";
+  ty.innerHTML = "<i></i><i></i><i></i>";
+  zone.appendChild(ty);
+  defilerBas();
+}
+
+/* v38 : le menu de la bulle — réactions + répondre + copier */
+function menuBulle(m) {
+  fermerMenuBulle();
+  menuRecent = true;
+  setTimeout(() => { menuRecent = false; }, 450);
+  const emojis = ["👍", "❤️", "😂", "😮", "😢"];
+  const rct = m.reactions || {};
+  const peutCopier = !!(m.content && m.media_type !== "file" && m.media_type !== "jeu");
+  const v = document.createElement("div");
+  v.className = "voile";
+  v.id = "voileMenuBulle";
+  v.innerHTML = `
+    <div class="popup" style="text-align:center">
+      <div class="menuRct">${emojis.map(e2 =>
+        `<button class="mr${(rct[e2] || []).indexOf(user.id) >= 0 ? " choisi" : ""}" data-e="${e2}" aria-label="Réagir ${e2}">${e2}</button>`).join("")}</div>
+      <button id="mnRep">↩ Répondre</button>
+      ${peutCopier ? `<button id="mnCop" class="secondaire">⧉ Copier le texte</button>` : ""}
+      <button id="mnFer" class="secondaire">Annuler</button>
+    </div>`;
+  document.body.appendChild(v);
+  v.querySelectorAll(".mr").forEach(b => {
+    b.onclick = () => { v.remove(); basculerReaction(m, b.dataset.e); };
+  });
+  document.getElementById("mnRep").onclick = () => { v.remove(); choisirRepondre(m); };
+  const cop = document.getElementById("mnCop");
+  if (cop) cop.onclick = async () => {
+    v.remove();
+    const bon = await copierTexte(m.content);
+    toastTsiky(bon ? "Message copié ✓" : "Impossible de copier ici");
+  };
+  document.getElementById("mnFer").onclick = () => v.remove();
+  v.addEventListener("click", (e2) => { if (e2.target === v) v.remove(); });
+}
+function fermerMenuBulle() {
+  const v = document.getElementById("voileMenuBulle");
+  if (v) v.remove();
+}
+
+/* v38 : petit message éphémère en bas de l'écran */
+function toastTsiky(txt) {
+  const t = document.createElement("div");
+  t.textContent = txt;
+  t.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1f2937;color:#f3f6fb;padding:9px 16px;border-radius:999px;font-size:13.5px;z-index:9999;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:88%;text-align:center";
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1600);
+}
+
+/* v38 : réagir — bascule l'emoji du membre courant (optimiste, puis base) */
+async function basculerReaction(m, emoji) {
+  const ancien = m.reactions || {};
+  const copie = Object.assign({}, ancien);
+  const avant = copie[emoji] || [];
+  const liste = avant.filter(x => x !== user.id);
+  if (liste.length === avant.length) liste.push(user.id); /* pas encore : on ajoute */
+  if (liste.length) copie[emoji] = liste; else delete copie[emoji];
+  m.reactions = copie;
+  dessinerConversation();
+  const { error } = await sb.from("messages").update({ reactions: copie }).eq("id", m.id);
+  if (error) {
+    m.reactions = ancien;
+    dessinerConversation();
+    const err = document.getElementById("errMsg");
+    if (err) err.textContent = "Réaction impossible : colle d'abord le SQL v38 dans Supabase.";
+  }
+}
+
+/* v38 : répondre — la barre au-dessus de la ligne d'écriture */
+function choisirRepondre(m) {
+  reponseA = {
+    id: m.id,
+    nom: (m.sender_id === user.id) ? "moi-même" : (partenaireActuel ? partenaireActuel.pseudo : ""),
+    texte: apercuDuMessage(m)
+  };
+  afficherBarreReponse();
+}
+function afficherBarreReponse() {
+  const bar = document.getElementById("barreReponse");
+  if (!bar || !reponseA) return;
+  document.getElementById("brNom").textContent = "Réponse à " + reponseA.nom;
+  document.getElementById("brApercu").textContent = reponseA.texte;
+  bar.style.display = "flex";
+  const z = document.getElementById("txtMsg");
+  if (z) z.focus();
+}
+function retirerBarreReponse() {
+  reponseA = null;
+  const bar = document.getElementById("barreReponse");
+  if (bar) bar.style.display = "none";
+}
+
+/* v38 : « en train d'écrire… » — trois points + le nom dans la barre du haut */
+function afficherTyping() {
+  if (!partenaireActuel) return;
+  typingActif = true;
+  const ty = document.getElementById("bulleTyping");
+  if (ty) ty.style.display = "flex";
+  const sn = document.getElementById("sousNom");
+  if (sn) sn.textContent = "en train d'écrire…";
+  if (typingMinuteur) clearTimeout(typingMinuteur);
+  typingMinuteur = setTimeout(cacherTyping, 3500);
+}
+function cacherTyping() {
+  typingActif = false;
+  const ty = document.getElementById("bulleTyping");
+  if (ty) ty.style.display = "none";
+  const sn = document.getElementById("sousNom");
+  if (sn) sn.textContent = "";
 }
 
 function defilerBas() {
@@ -2152,14 +2468,14 @@ async function rafraichirConversation() {
     .or("and(sender_id.eq." + user.id + ",receiver_id.eq." + partenaireActuel.id + "),and(sender_id.eq." + partenaireActuel.id + ",receiver_id.eq." + user.id + ")")
     .order("created_at", { ascending: false }).limit(500);
   if (error || !msgs) return;
-  /* v30.4 : on redessine aussi quand un « lu » a changé (le nombre de
-     bulles, lui, n'a pas bougé — d'où la signature longue) */
-  const sig = msgs.length + ":" + msgs.filter(m => m.sender_id === user.id && m.lu).length;
+  /* v30.4 : on redessine aussi quand un « lu » ou une RÉACTION a changé (le
+     nombre de bulles, lui, n'a pas bougé — d'où la signature longue) */
+  const sig = msgs.length + ":" + msgs.filter(m => m.sender_id === user.id && m.lu).length
+    + ":" + JSON.stringify(msgs.map(m => m.reactions || null));
   if (sig !== zone.dataset.sig) {
     zone.dataset.sig = sig;
-    zone.innerHTML = "";
-    msgs.reverse().forEach(ajouterBulle);
-    defilerBas();
+    msgsActuels = msgs.slice().reverse();
+    dessinerConversation();
     marquerLu(partenaireActuel.id);
   }
 }
@@ -2170,22 +2486,33 @@ async function envoyerTexte() {
   const contenu = txt.value.trim();
   if (!contenu || envoiEnCours || !partenaireActuel) return;
   envoiEnCours = true;
+  const reponseEnCours = reponseA; /* figée pour cet envoi */
   try {
     txt.value = "";
     txt.style.height = "auto";
-    const { data, error } = await sb.from("messages").insert({
-      sender_id: user.id, receiver_id: partenaireActuel.id, content: contenu
-    }).select().single();
+    const ligne = { sender_id: user.id, receiver_id: partenaireActuel.id, content: contenu };
+    /* v38 : si on répond à un message, on embarque la citation */
+    if (reponseEnCours) {
+      ligne.reply_to_id = reponseEnCours.id;
+      ligne.reply_text = reponseEnCours.texte;
+      ligne.reply_nom = reponseEnCours.nom;
+    }
+    const { data, error } = await sb.from("messages").insert(ligne).select().single();
     if (error) {
       txt.value = contenu; /* v27 : le texte tapé n'est jamais perdu */
       const m = (error.message || "").toLowerCase();
-      err.textContent = (m.includes("row-level") || m.includes("policy"))
-        ? "Impossible d'envoyer — ce contact t'a peut-être bloqué, ou ta session a expiré (déconnecte-toi puis reconnecte-toi)."
-        : "Message : " + erreurFrancaise(error);
+      if (m.includes("could not find") || m.includes("column") || m.includes("reply")) {
+        err.textContent = "Impossible d'envoyer — le SQL v38 (Répondre) n'est pas encore collé dans Supabase.";
+      } else if (m.includes("row-level") || m.includes("policy")) {
+        err.textContent = "Impossible d'envoyer — ce contact t'a peut-être bloqué, ou ta session a expiré (déconnecte-toi puis reconnecte-toi).";
+      } else {
+        err.textContent = "Message : " + erreurFrancaise(error);
+      }
       return;
     }
-    ajouterBulle(data);
-    defilerBas();
+    retirerBarreReponse();
+    msgsActuels.push(data);
+    dessinerConversation();
     envoyerPush(partenaireActuel.id, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: contenu }); /* v30.4 */
   } finally { envoiEnCours = false; }
 }
@@ -2221,8 +2548,8 @@ async function envoyerDepuis(input) {
           sender_id: user.id, receiver_id: partenaireActuel.id, media_url: url, media_type: "image"
         }).select().single();
         if (error) throw new Error(erreurFrancaise(error));
-        ajouterBulle(data);
-        defilerBas();
+        msgsActuels.push(data);
+        dessinerConversation();
         envoyerPush(partenaireActuel.id, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "📷 Photo" }); /* v30.4 */
       } catch (e) {
         ratees.push("photo " + (i + 1) + " : " + ((e && e.message) || "erreur inconnue"));
@@ -2259,8 +2586,8 @@ async function envoyerDocument() {
     }).select().single();
     if (error) { if (err) err.textContent = "Message : " + erreurFrancaise(error); return; }
     if (err) err.textContent = "";
-    ajouterBulle(data);
-    defilerBas();
+    msgsActuels.push(data);
+    dessinerConversation();
     envoyerPush(partenaireActuel.id, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "📄 " + (f.name || "Document") }); /* v30.4 */
   } finally { envoiEnCours = false; input.value = ""; }
 }

@@ -1,4 +1,9 @@
-/* v37 : SALAMA INCRUSTÉE COMME LE GUIDE (décision de Binou) — bouton
+/* v38 : LA VAGUE 1 « CONFORT VISIBLE » DU CHAT + RÉACTIONS (GO de Binou) —
+   aperçu du dernier message dans la liste, Répondre, Copier, réactions
+   emoji, liens cliquables, bulles regroupées + chip de date, « en train
+   d'écrire… ». Le nom du cache change à chaque version : c'est ce qui pousse
+   la mise à jour sur les téléphones.
+   v37 : SALAMA INCRUSTÉE COMME LE GUIDE (décision de Binou) — bouton
    blanc à croix rouge sous le Guide, plein écran dans Tsiky, le bonus
    se déverrouille à l'ouverture depuis Tsiky. « Se déconnecter » est
    rangé en bas des Réglages.
@@ -9,7 +14,7 @@
    nouvel onglet. Le Guide garde son propre cache hors ligne dans son
    cadre. Le nom du cache change à chaque version : c'est ce qui pousse
    la mise à jour sur les téléphones. */
-const CACHE = "tsiky-v37";
+const CACHE = "tsiky-v38";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
