@@ -1,6 +1,17 @@
 <!DOCTYPE html>
-<!-- Tsiky v40 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
-     Vérification après publication : le bas de l'app doit afficher « Tsiky v40 ».
+<!-- Tsiky v41 — REMPLACE CE FICHIER EN ENTIER sur GitHub (branche main).
+     Vérification après publication : le bas de l'app doit afficher « Tsiky v41 ».
+     v41 : LE MICRO VOCAL + LE CŒUR AU DOUBLE-TAP (GO de Binou). AUCUN SQL :
+     le son voyage comme une photo (media_type = « audio », colonne et
+     dossier de stockage existants).
+     1) BOUTON MICRO dans la ligne d'écriture : un tap démarre, un chrono
+        tourne, ✓ envoie, ✕ annule. 3 minutes au maximum (envoi automatique).
+        Première fois seulement, Chrome demande « Autoriser le micro ? ».
+        Chrome trop ancien → message clair, rien de cassé.
+     2) BULLE VOCAL : lecteur ▶ + durée. Réagir, Répondre, Supprimer et la
+        recherche marchent dessus comme sur une bulle normale.
+     3) DOUBLE-TAP sur une bulle = réaction ❤️ (le geste WhatsApp), et
+        re-double-tap = on retire le cœur. Sur ordinateur : double-clic.
      v40 : VAGUE 2 DU CHAT — demande de Binou (« WhatsApp montre le vidéo,
      Tsiky montre un lien cliquable seulement » + « sois mes yeux, vois ce
      qui reste de facile »). Quatre nouveautés :
@@ -415,6 +426,17 @@
   .barre-envoi input, .barre-envoi textarea { flex: 1; padding: 9px 12px; font-size: 15px; }
   .barre-envoi button { width: auto; margin: 0; padding: 9px 11px; display: flex; align-items: center; justify-content: center; }
   .barre-envoi svg { display: block; }
+  /* v41 : message vocal — barre d'enregistrement + bulle audio */
+  .barreVocal { display: none; gap: 7px; margin-top: 8px; align-items: center; background: var(--champ); border: 1px solid var(--bordure); border-radius: 13px; padding: 8px 10px; }
+  .barreVocal .rvPoint { width: 11px; height: 11px; border-radius: 50%; background: var(--erreur); animation: rvPulse 1.1s infinite; flex: none; }
+  @keyframes rvPulse { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+  .barreVocal .rvTemps { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--texte); min-width: 40px; }
+  .barreVocal .rvEsp { flex: 1; }
+  .barreVocal button { width: auto; margin: 0; padding: 8px 12px; font-size: 13.5px; white-space: nowrap; }
+  .vocal { display: flex; align-items: center; gap: 7px; min-width: 180px; }
+  .vocal audio { width: 148px; height: 34px; }
+  .vocal .vDur { font-size: 11px; color: var(--texte2); white-space: nowrap; }
+  .bulle.moi .vocal .vDur { color: rgba(255,255,255,.85); }
   .contact-item { display: flex; align-items: center; gap: 12px; padding: 12px 6px; border-bottom: 1px solid var(--bordure); cursor: pointer; }
   .contact-item img, .contact-item .rond-p { width: 46px; height: 46px; }
   .contact-item .infos { flex: 1; }
@@ -594,7 +616,7 @@
 <div class="card" id="app">Chargement…</div>
 <div id="zonePopup"></div>
 <div id="footer">
-  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v40</span>
+  <a id="lienThemes">Thèmes</a><span id="sepContact" style="display:none"> · </span><a id="lienContact" style="display:none">Contact</a><span> · </span><a id="lienDiag">Diagnostic</a><span> · Tsiky v41</span>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
@@ -2078,6 +2100,8 @@ function afficherBadgeFondateur(rang) {
 
 /* ---------- Liste des discussions ---------- */
 async function afficherDiscussions() {
+  /* v41 : un vocal en cours d'enregistrement ? On l'arrête sans l'envoyer */
+  if (recEtat) arreterVocal(false);
   partenaireActuel = null;
   app.innerHTML = `
     <div class="entete"><button class="retour" id="retourAcc">←</button><span class="nom">Mes discussions</span></div>
@@ -2194,7 +2218,13 @@ async function ouvrirConversation(partenaire) {
       : `<div class="barre-envoi">
           <textarea id="txtMsg" rows="1" placeholder="Écris ton message…"></textarea>
           <button id="btnPJ" class="secondaire" title="Joindre un fichier" aria-label="Joindre un fichier"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+          <button id="btnMicro" class="secondaire" title="Message vocal" aria-label="Message vocal"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></button>
           <button id="btnEnvoyer" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+        </div>
+        <div class="barreVocal" id="barreVocal">
+          <span class="rvPoint"></span><span class="rvTemps" id="rvTemps">0:00</span><span class="rvEsp"></span>
+          <button id="rvAnn" class="secondaire">✕ Annuler</button>
+          <button id="rvOk">✓ Envoyer</button>
         </div>
         <input type="file" id="fichierMsg" accept="image/*" multiple hidden>
         <input type="file" id="fichierCam" accept="image/*" capture="environment" hidden>
@@ -2249,6 +2279,10 @@ async function ouvrirConversation(partenaire) {
   fichierMsg.onchange = () => envoyerDepuis(fichierMsg);
   fichierCam.onchange = () => envoyerDepuis(fichierCam);
   fichierDoc.onchange = envoyerDocument;
+  /* v41 : micro vocal — les deux boutons de la barre d'enregistrement */
+  btnMicro.onclick = demarrerVocal;
+  document.getElementById("rvAnn").onclick = () => arreterVocal(false);
+  document.getElementById("rvOk").onclick = () => arreterVocal(true);
   /* v28 : les 500 messages les plus RÉCENTS seulement (ordre inversé ensuite) —
      un téléphone reste rapide même après des mois de discussion */
   const { data: msgs, error: errMsgs } = await sb.from("messages").select("*")
@@ -2392,11 +2426,19 @@ function apercuDuMessage(m) {
   if (!m) return "";
   if (m.media_type === "image") return "📷 Photo";
   if (m.media_type === "file") return "📄 " + (m.content || "Document");
+  if (m.media_type === "audio") return "🎤 Message vocal" + (m.content ? " (" + m.content + ")" : "");
   if (m.media_type === "jeu") return "🎮 Invitation (retirée)";
   return m.content || "";
 }
 
 /* ---------- Bulles (v38 : citation, liens, réactions, menu d'appui long) ---------- */
+/* v41 : double-tap sur une bulle = réaction ❤️ (le geste WhatsApp).
+   On garde le dernier toucher COURT ; deux d'affilée sur la même bulle
+   (moins de 400 ms d'écart) basculent le cœur. Ordinateur : double-clic.
+   Les zones interactives (audio, liens, boutons, pastilles, citation)
+   sont exclues pour ne rien casser. */
+let tapCoeur = { id: null, t: 0 };
+
 function bulleDiv(m) {
   const div = document.createElement("div");
   div.className = "bulle " + (m.sender_id === user.id ? "moi" : "autre");
@@ -2416,7 +2458,11 @@ function bulleDiv(m) {
   /* v34 : les jeux sont retirés — les vieilles invitations restent lisibles
      comme une petite note grise dans l'historique du chat */
   if (m.media_type === "jeu") c += `<div style="font-size:12px;color:var(--texte2);font-style:italic">🎮 Invitation à jouer (les jeux ont été retirés)</div>`;
-  if (m.content && m.media_type !== "file" && m.media_type !== "jeu") {
+  /* v41 : bulle VOCAL — lecteur + durée (la durée voyage dans content) */
+  if (m.media_type === "audio" && m.media_url) {
+    c += `<div class="vocal"><span>🎤</span><audio controls preload="none" src="${m.media_url}"></audio><span class="vDur">${echapperTxt(m.content || "")}</span></div>`;
+  }
+  if (m.content && m.media_type !== "file" && m.media_type !== "jeu" && m.media_type !== "audio") {
     /* v40 : le premier lien du message devient une CARTE (vignette + titre,
        comme WhatsApp) ; le reste du texte s'affiche normalement */
     const u = premierLien(m.content);
@@ -2451,13 +2497,13 @@ function bulleDiv(m) {
   if (im && m.media_url) { im.className = "clicPhoto"; im.onclick = () => { if (menuRecent) return; zoomPhoto(m.media_url); }; }
   /* v38 : appui long (téléphone) ou clic droit (ordinateur) → menu
      v40 : glisser une bulle vers la DROITE = Répondre (le geste WhatsApp) */
-  let minuteurLP = null, depart = null, glisseOk = false;
+  let minuteurLP = null, depart = null, glisseOk = false, lpFired = false;
   const annuleLP = () => { if (minuteurLP) { clearTimeout(minuteurLP); minuteurLP = null; } };
   div.addEventListener("touchstart", (e) => {
     const t = e.touches[0];
     depart = { x: t.clientX, y: t.clientY, t: Date.now() };
     glisseOk = false;
-    minuteurLP = setTimeout(() => { minuteurLP = null; depart = null; div.style.transform = ""; menuBulle(m); }, 550);
+    minuteurLP = setTimeout(() => { minuteurLP = null; lpFired = true; depart = null; div.style.transform = ""; menuBulle(m); }, 550);
   }, { passive: true });
   div.addEventListener("touchmove", (e) => {
     if (!depart) return;
@@ -2473,9 +2519,21 @@ function bulleDiv(m) {
       div.style.transform = "";
     }
   }, { passive: true });
-  div.addEventListener("touchend", () => {
+  div.addEventListener("touchend", (e) => {
     annuleLP();
     if (glisseOk && !menuRecent) choisirRepondre(m);
+    else if (!lpFired && depart && Date.now() - depart.t < 350) {
+      /* v41 : tap court — candidat au double-tap cœur */
+      const cible = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].target : null;
+      if (!(cible && cible.closest && cible.closest("audio, a, button, img, .rctPill, .quote"))) {
+        const t = Date.now();
+        if (tapCoeur.id === m.id && t - tapCoeur.t < 400) {
+          tapCoeur = { id: null, t: 0 };
+          basculerReaction(m, "❤️");
+        } else tapCoeur = { id: m.id, t };
+      }
+    }
+    lpFired = false;
     glisseOk = false;
     depart = null;
     div.style.transform = "";
@@ -2483,6 +2541,10 @@ function bulleDiv(m) {
   div.addEventListener("touchcancel", () => {
     annuleLP(); glisseOk = false; depart = null; div.style.transform = "";
   }, { passive: true });
+  div.addEventListener("dblclick", (e) => {
+    if (e.target && e.target.closest && e.target.closest("audio, a, button, img, .rctPill, .quote")) return;
+    basculerReaction(m, "❤️");
+  });
   div.addEventListener("contextmenu", (e) => { e.preventDefault(); menuBulle(m); });
   return div;
 }
@@ -2530,7 +2592,7 @@ function menuBulle(m) {
   setTimeout(() => { menuRecent = false; }, 450);
   const emojis = ["👍", "❤️", "😂", "😮", "😢"];
   const rct = m.reactions || {};
-  const peutCopier = !!(m.content && m.media_type !== "file" && m.media_type !== "jeu");
+  const peutCopier = !!(m.content && m.media_type !== "file" && m.media_type !== "jeu" && m.media_type !== "audio");
   const peutSupprimer = m.sender_id === user.id; /* v40 : seulement MES messages */
   const v = document.createElement("div");
   v.className = "voile";
@@ -2846,6 +2908,105 @@ async function envoyerDepuis(input) {
       err.textContent = "Maximum " + MAX_PHOTOS_ENVOI + " photos par envoi (" + ignorees + " ignorée" + (ignorees > 1 ? "s" : "") + "). " + err.textContent;
     }
   } finally { envoiEnCours = false; input.value = ""; }
+}
+
+/* v41 : MESSAGE VOCAL — bouton micro → chrono → ✓ envoyer / ✕ annuler.
+   Aucun SQL : le son voyage comme une photo (media_type = « audio »,
+   même dossier de stockage « fichiers »). 3 minutes au maximum. */
+let recEtat = null;
+
+async function demarrerVocal() {
+  const err = document.getElementById("errMsg");
+  if (recEtat || envoiEnCours || !partenaireActuel) return;
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    if (err) err.textContent = "Message vocal indisponible : ce Chrome est trop ancien. Les textes et photos marchent toujours.";
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    if (err) err.textContent = "Micro refusé. Touche le 🔒 à côté de l'adresse du site → Autorisations → Microphone → Autoriser, puis réessaie.";
+    return;
+  }
+  let rec;
+  try { rec = new MediaRecorder(stream); }
+  catch (e) {
+    stream.getTracks().forEach((t) => t.stop());
+    if (err) err.textContent = "Message vocal indisponible sur ce téléphone. Les textes et photos marchent toujours.";
+    return;
+  }
+  const morceaux = [];
+  rec.ondataavailable = (e2) => { if (e2.data && e2.data.size) morceaux.push(e2.data); };
+  rec.onerror = () => { arreterVocal(false); };
+  rec.start(250);
+  recEtat = { rec, stream, morceaux, sec: 0, timer: null, depart: Date.now() };
+  const barre = document.getElementById("barreVocal");
+  const barreNormale = document.querySelector(".barre-envoi");
+  const temps = document.getElementById("rvTemps");
+  const afficherTemps = () => {
+    if (recEtat && temps) temps.textContent = Math.floor(recEtat.sec / 60) + ":" + String(recEtat.sec % 60).padStart(2, "0");
+  };
+  if (barreNormale) barreNormale.style.display = "none";
+  if (barre) barre.style.display = "flex";
+  afficherTemps();
+  recEtat.timer = setInterval(() => {
+    if (!recEtat) return;
+    recEtat.sec++;
+    afficherTemps();
+    if (recEtat.sec >= 180) {
+      if (err) err.textContent = "3 minutes au maximum — j'envoie ton vocal.";
+      arreterVocal(true);
+    }
+  }, 1000);
+  ajusterZoneMsgs();
+}
+
+async function arreterVocal(envoyer) {
+  if (!recEtat) return;
+  const etat = recEtat;
+  recEtat = null;
+  clearInterval(etat.timer);
+  try {
+    if (etat.rec.state !== "inactive") {
+      await new Promise((fini) => { etat.rec.onstop = fini; try { etat.rec.stop(); } catch (e2) { fini(); } });
+    }
+  } catch (e2) {}
+  try { etat.stream.getTracks().forEach((t) => t.stop()); } catch (e2) {}
+  const barre = document.getElementById("barreVocal");
+  const barreNormale = document.querySelector(".barre-envoi");
+  if (barre) barre.style.display = "none";
+  if (barreNormale) barreNormale.style.display = "flex";
+  ajusterZoneMsgs();
+  if (!envoyer) return; /* ✕ Annuler : on jette l'enregistrement */
+  const blob = new Blob(etat.morceaux, { type: etat.rec.mimeType || "audio/webm" });
+  if (!blob.size) { const err = document.getElementById("errMsg"); if (err) err.textContent = "Le vocal est vide — réessaie."; return; }
+  const duree = Math.floor(Math.max(1, etat.sec) / 60) + ":" + String(Math.max(1, etat.sec) % 60).padStart(2, "0");
+  await envoyerVocal(blob, duree);
+}
+
+async function envoyerVocal(blob, duree) {
+  const err = document.getElementById("errMsg");
+  if (!partenaireActuel) return;
+  envoiEnCours = true;
+  try {
+    if (err) err.textContent = "Envoi du vocal…";
+    const chemin = user.id + "/voix_" + Date.now() + ".webm";
+    const { error: errUp } = await uploaderFiable("fichiers", chemin, blob, false, (n, s, pct) => { if (err) err.textContent = txtEssai("envoi du vocal", n, s, pct); });
+    if (errUp) throw new Error(erreurFrancaise(errUp));
+    if (err) err.textContent = "Enregistrement du message…";
+    const url = sb.storage.from("fichiers").getPublicUrl(chemin).data.publicUrl;
+    const { data, error } = await sb.from("messages").insert({
+      sender_id: user.id, receiver_id: partenaireActuel.id, media_url: url, media_type: "audio", content: duree
+    }).select().single();
+    if (error) throw new Error(erreurFrancaise(error));
+    msgsActuels.push(data);
+    dessinerConversation();
+    envoyerPush(partenaireActuel.id, { t: "msg", p: (monProfil && monProfil.pseudo) || "Un membre", b: "🎤 Message vocal" }); /* v30.4 */
+    if (err) err.textContent = "";
+  } catch (e) {
+    if (err) err.textContent = "Vocal : " + ((e && e.message) || "erreur inconnue");
+  } finally { envoiEnCours = false; }
 }
 
 async function envoyerDocument() {

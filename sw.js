@@ -1,4 +1,5 @@
-/* v40 : vague 2 du chat — carte vidéo/lien, recherche, supprimer pour
+/* v41 : LE MICRO VOCAL + LE CŒUR AU DOUBLE-TAP (GO de Binou). Aucun SQL.
+   v40 : vague 2 du chat — carte vidéo/lien, recherche, supprimer pour
    tous, glisser-répondre (demandes de Binou). Cache renommé pour pousser
    la mise à jour.
    v38 : LA VAGUE 1 « CONFORT VISIBLE » DU CHAT + RÉACTIONS (GO de Binou) —
@@ -17,7 +18,7 @@
    nouvel onglet. Le Guide garde son propre cache hors ligne dans son
    cadre. Le nom du cache change à chaque version : c'est ce qui pousse
    la mise à jour sur les téléphones. */
-const CACHE = "tsiky-v40";
+const CACHE = "tsiky-v41";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
